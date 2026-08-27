@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AI Agent 从提示词、MCP、上下文、循环、图到 Harness 的系统学习材料">
+<title>AI Agent：从提示词到智能体工程</title><style>
+:root{--bg:#f4f7fb;--paper:#fff;--ink:#172033;--muted:#647089;--line:#dce3ed;--blue:#2457d6;--blue2:#e8efff;--cyan:#0f8a9d;--cyan2:#e5f7f8;--amber:#a5660b;--amber2:#fff3db;--green:#187553;--green2:#e5f6ee;--violet:#6d4bc3;--violet2:#f0ebff;--shadow:0 12px 40px rgba(27,42,72,.10)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.72}a{color:var(--blue)}
+.topbar{position:sticky;top:0;z-index:20;height:58px;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:18px}.brand{font-weight:700;white-space:nowrap}.topbar input{width:min(360px,38vw);border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:#fff;color:var(--ink)}.progress{position:absolute;left:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--blue),var(--cyan));width:0}.menu-btn{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px}
+.layout{max-width:1480px;margin:auto;display:grid;grid-template-columns:300px minmax(0,900px);gap:38px;padding:34px 34px 90px}.sidebar{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 110px);overflow:auto;padding:18px 14px 24px;border-right:1px solid var(--line)}.sidebar h2{font-size:14px;margin:0 0 12px;color:var(--muted);letter-spacing:.08em}.toc a{display:block;text-decoration:none;color:var(--muted);padding:5px 8px;border-radius:6px;font-size:13px}.toc a.part{margin-top:8px;color:var(--ink);font-weight:650}.toc a.chapter{padding-left:18px}.toc a:hover,.toc a.active{background:var(--blue2);color:var(--blue)}
+main{background:var(--paper);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:18px;padding:54px 68px;min-width:0}h1{font-size:2.15rem;line-height:1.22;margin:0 0 22px;letter-spacing:-.025em}h1.part-title{margin:72px -68px 28px;padding:28px 68px;background:linear-gradient(110deg,#173f9f,#147c8c);color:#fff;font-size:1.65rem}h2{font-size:1.42rem;line-height:1.3;margin:52px 0 18px;padding-top:10px;border-top:1px solid var(--line)}h3{font-size:1.12rem;margin:28px 0 10px}p{margin:0 0 16px;color:#2d394f}blockquote{margin:18px 0 30px;padding:14px 18px;border-left:4px solid var(--blue);background:var(--blue2);color:#29406f;border-radius:0 8px 8px 0}hr{border:0;border-top:1px solid var(--line);margin:44px 0}.anchor{opacity:0;text-decoration:none;font-size:.7em;margin-left:8px}.part-title .anchor{color:#fff}h1:hover .anchor,h2:hover .anchor{opacity:.65}ul{padding-left:22px}li{margin:7px 0}code{background:#edf1f6;padding:2px 5px;border-radius:4px}.hidden-section{display:none!important}
+.visual{margin:26px 0 34px;padding:22px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#fbfdff,#f5f8fc);overflow:hidden}.visual figcaption,.compare-table caption{font-weight:700;text-align:left;margin-bottom:18px;color:#263550}.visual small{display:block;color:var(--muted);font-weight:400}.visual-wide{margin-left:-22px;margin-right:-22px}.horizontal{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.node{padding:12px 16px;border-radius:9px;background:var(--blue2);border:1px solid #bdd0ff;font-weight:650;text-align:center}.node.model,.node.agent{background:var(--violet2);border-color:#d5c7ff}.node.tool,.node.human{background:var(--amber2);border-color:#efd296}.node.env,.node.ok{background:var(--green2);border-color:#b9e3d0}.node.retry{background:#ffebeb;border-color:#f1bcbc}.arrow{font-size:20px;color:var(--muted)}.feedback,.loop-return,.return{flex-basis:100%;text-align:center;margin-top:12px;padding:9px;border-radius:8px;background:var(--cyan2);color:#17616d}
+.evolution{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:8px}.evo-step{min-width:106px;padding:12px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);text-align:center}.evo-step b{display:block;color:var(--blue);font-size:12px}.evo-step span{display:block;font-weight:700}.evolution>i{align-self:center;color:var(--muted);font-style:normal}.compare-connect{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px}.compare-connect>div:not(.versus){padding:18px;background:#fff;border:1px solid var(--line);border-radius:10px}.compare-connect h4{margin:0 0 10px}.compare-connect p{font-size:13px;color:var(--muted);margin:10px 0 0}.mini-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:4px}.mini-grid span,.protocol-line span{padding:5px 8px;background:var(--blue2);border-radius:5px;text-align:center}.protocol-line{display:flex;align-items:center;gap:10px}.protocol-line b{padding:8px;background:var(--blue);color:#fff;border-radius:6px}.versus{font-size:24px}
+.host-box{padding:18px;border:2px solid var(--blue);border-radius:12px;background:#fff}.host-box>strong{color:var(--blue)}.host-core,.clients,.servers{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}.host-core span,.clients span{padding:9px;text-align:center;background:var(--blue2);border-radius:7px}.clients{grid-template-columns:repeat(3,1fr)}.clients span{background:var(--violet2)}.wire{text-align:center;margin:12px 0;padding:7px;color:var(--muted);border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}.servers{grid-template-columns:repeat(3,1fr)}.servers div{text-align:center;padding:12px;background:var(--green2);border-radius:8px}
+.table-wrap{overflow-x:auto;margin:24px 0 34px}table{width:100%;border-collapse:collapse;font-size:14px}caption{caption-side:top}th{text-align:left;background:#edf3fb;color:#263550}th,td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:hover{background:#f8faff}
+.context-cycle{position:relative;min-height:330px;max-width:620px;margin:auto}.cycle-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:190px;padding:28px 12px;text-align:center;background:var(--blue);color:#fff;border-radius:50%;font-weight:700}.cycle-center small{color:#dfe8ff}.context-cycle>span{position:absolute;width:130px;padding:10px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:9px;font-weight:650}.c1{left:5%;top:8%}.c2{left:39%;top:0}.c3{right:4%;top:13%}.c4{right:4%;bottom:12%}.c5{left:39%;bottom:0}.c6{left:5%;bottom:12%}
+.loop-track,.eval-loop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.loop-track span,.eval-loop span{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;font-weight:650}.loop-track b,.eval-loop b{color:var(--muted)}.stack{display:flex;flex-direction:column;gap:8px;align-items:center}.stack div{padding:12px 18px;border-radius:8px;text-align:center;border:1px solid var(--line)}.stack div:nth-child(1){width:100%;background:var(--blue2)}.stack div:nth-child(2){width:84%;background:var(--violet2)}.stack div:nth-child(3){width:68%;background:var(--amber2)}.stack div:nth-child(4){width:52%;background:var(--green2)}.stack span{display:block;color:var(--muted);font-size:13px}
+.branch{display:flex;justify-content:space-around;color:var(--muted);font-size:13px;margin:8px 0}.graph-flow>.node{max-width:220px;margin:auto}.graph-row{display:flex;justify-content:center;gap:42px;margin:12px 0}.multi-agent{text-align:center}.supervisor{display:inline-block;padding:14px 32px;background:var(--blue);color:#fff;border-radius:10px}.supervisor small{color:#dce7ff}.fan{font-size:22px;color:var(--muted)}.workers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.workers div{padding:14px;background:#fff;border:1px solid var(--line);border-radius:9px}
+.harness{display:flex;flex-direction:column;gap:6px}.harness div{display:grid;grid-template-columns:190px 1fr;gap:14px;padding:12px 16px;border-radius:8px;background:var(--blue2)}.harness div:nth-child(2){background:var(--violet2)}.harness div:nth-child(3){background:var(--cyan2)}.harness div:nth-child(4){background:var(--green2)}.harness div:nth-child(5){background:var(--amber2)}.harness div:nth-child(6){background:#edf1f6}.eval-loop em{flex-basis:100%;font-style:normal;text-align:center;color:var(--green);font-weight:650}.prod-top,.prod-mid,.prod-bottom{display:flex;gap:10px;justify-content:center;align-items:center}.prod-top span{padding:12px 18px;background:var(--blue);color:#fff;border-radius:8px}.prod-mid{margin:14px 0}.prod-mid span{flex:1;padding:18px 8px;text-align:center;background:var(--cyan2);border-radius:8px}.prod-bottom span{flex:1;padding:10px;text-align:center;background:#edf1f6;border-radius:8px}.decision{display:flex;flex-direction:column;gap:8px}.decision div{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;padding:10px 14px;border-left:4px solid var(--blue);background:#fff}.decision span{color:var(--muted)}
+.footer{margin-top:70px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.backtop{position:fixed;right:22px;bottom:22px;border:0;border-radius:50%;width:42px;height:42px;background:var(--blue);color:#fff;box-shadow:var(--shadow);cursor:pointer;display:none}
+@media(max-width:1000px){.layout{grid-template-columns:1fr;padding:18px}.sidebar{display:none;position:fixed;z-index:30;top:58px;left:0;bottom:0;width:300px;max-height:none;background:#fff;box-shadow:var(--shadow)}.sidebar.open{display:block}.menu-btn{display:block}.topbar{padding:0 12px}.brand{font-size:14px}main{padding:38px 30px}h1.part-title{margin-left:-30px;margin-right:-30px;padding-left:30px;padding-right:30px}.visual-wide{margin-left:0;margin-right:0}}
+@media(max-width:640px){.topbar input{flex:1;width:auto}.brand{display:none}.layout{padding:0}.layout main{border:0;border-radius:0;padding:30px 18px}.visual{padding:16px;margin-left:0;margin-right:0}.evolution{display:grid;grid-template-columns:1fr 1fr}.evolution>i{display:none}.compare-connect{grid-template-columns:1fr}.versus{transform:rotate(90deg);text-align:center}.host-core{grid-template-columns:1fr 1fr}.workers,.servers{grid-template-columns:1fr}.context-cycle{min-height:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}.cycle-center,.context-cycle>span{position:static;transform:none;width:auto}.cycle-center{grid-column:1/-1;border-radius:10px}.graph-row,.prod-top,.prod-mid,.prod-bottom{flex-direction:column;gap:8px}.graph-row .node,.prod-mid span,.prod-bottom span{width:100%}.harness div{grid-template-columns:1fr}.decision div{grid-template-columns:1fr}.loop-track,.eval-loop{flex-direction:column}.loop-track b,.eval-loop b{transform:rotate(90deg)}h1{font-size:1.8rem}h1.part-title{font-size:1.4rem}}
+@media print{.topbar,.sidebar,.backtop{display:none!important}.layout{display:block;padding:0}.layout main{box-shadow:none;border:0;padding:0}h1.part-title{color:#111;background:#eee;margin-left:0;margin-right:0;padding-left:16px}.visual{break-inside:avoid}a{color:inherit;text-decoration:none}}
+
+.auto-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}.auto-flow span{min-width:120px;padding:12px 14px;text-align:center;border-radius:9px;background:#fff;border:1px solid var(--line);font-weight:650}.auto-flow.evolve span:nth-of-type(even){background:var(--blue2)}.auto-flow b{color:var(--muted)}
+.auto-stack{display:flex;flex-direction:column;align-items:center;gap:7px}.auto-stack div{display:grid;grid-template-columns:32px 1fr;gap:8px;padding:10px 14px;border-radius:8px;background:var(--blue2)}.auto-stack div:nth-child(2){background:var(--cyan2)}.auto-stack div:nth-child(3){background:var(--green2)}.auto-stack div:nth-child(4){background:var(--amber2)}.auto-stack div b{color:var(--blue)}
+.auto-hub{text-align:center}.auto-hub>b{display:inline-block;padding:13px 24px;border-radius:10px;background:var(--blue);color:#fff}.auto-hub>div{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:14px}.auto-hub span{padding:10px 14px;border-radius:8px;background:#fff;border:1px solid var(--line)}
+.auto-guard{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px}.auto-guard li{margin:0;padding:11px 14px;border-radius:8px;background:#fff;border:1px solid var(--line)}.auto-guard li b{color:var(--green);margin-right:9px}
+.auto-compare{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}.auto-compare>div{display:flex;flex-direction:column;gap:7px}.auto-compare span{padding:10px 12px;border-radius:8px;background:#fff;border:1px solid var(--line);text-align:center}.auto-compare>b{color:var(--blue);text-align:center}
+@media(max-width:640px){.auto-flow{flex-direction:column}.auto-flow b{transform:rotate(90deg)}.auto-guard{grid-template-columns:1fr}.auto-compare{grid-template-columns:1fr}.auto-compare>b{padding:3px}.auto-stack div{width:100%!important}}
+
+.harness-evolution .evo-step{min-width:118px}.harness-evolution .harness-base{min-width:180px;background:var(--green2);border-color:#9fd5bd}.harness-evolution .harness-advanced{min-width:190px;background:var(--violet2);border-color:#cfc0f7}.harness-relation{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.harness-relation div{padding:12px;border-radius:8px;background:#fff;border:1px solid var(--line)}.harness-relation b,.harness-relation span{display:block}.harness-relation span{font-size:13px;color:var(--muted);margin-top:4px}@media(max-width:640px){.harness-relation{grid-template-columns:1fr}}
+
+.visual-note{margin:14px 0 0!important;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)!important}.option-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.option-grid div{display:grid;grid-template-columns:28px 1fr;gap:7px;align-items:center;padding:11px;background:#fff;border:1px solid var(--line);border-radius:8px}.option-grid div>b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue2);color:var(--blue)}.problem-response{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}.problem-response>div{display:flex;flex-direction:column;gap:7px}.problem-response>div>b{padding:8px 10px;color:var(--blue)}.problem-response span{padding:9px 11px;background:#fff;border:1px solid var(--line);border-radius:7px}.problem-response>i{font-style:normal;font-size:22px;color:var(--blue)}.code-example{position:relative;margin:16px 0 24px}.code-example pre{margin:0;padding:18px;overflow:auto;border-radius:10px;background:#172033;color:#eaf0ff;line-height:1.55}.code-example code{background:transparent;padding:0;color:inherit}.code-lang{position:absolute;right:10px;top:7px;color:#9fb0ca;font-size:11px;text-transform:uppercase}@media(max-width:640px){.option-grid{grid-template-columns:1fr}.problem-response{grid-template-columns:1fr}.problem-response>i{transform:rotate(90deg);text-align:center}}
+
+.semantic-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.semantic-flow span{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:8px;font-weight:650}.semantic-flow b{color:var(--muted)}.semantic-structure{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.semantic-structure div{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;padding:10px;background:#fff;border:1px solid var(--line);border-radius:8px}.semantic-structure div>b{color:var(--blue)}.semantic-checklist{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.semantic-checklist li{display:grid;grid-template-columns:24px 1fr;gap:7px;margin:0;padding:10px;background:#fff;border:1px solid var(--line);border-radius:8px}.semantic-checklist li>b{color:var(--green)}.visual-conclusion{margin:12px 0 0!important;padding-top:10px;border-top:1px solid var(--line);color:var(--muted)!important;font-size:13px}.semantic-visual .table-wrap{margin-bottom:0}@media(max-width:640px){.semantic-flow{flex-direction:column}.semantic-flow b{transform:rotate(90deg)}.semantic-structure,.semantic-checklist{grid-template-columns:1fr}}
+
+.parallel-evolution{display:grid;gap:10px}.parallel-evolution>div{display:grid;grid-template-columns:130px repeat(9,max-content);align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.parallel-evolution>div:last-child{border-bottom:0}.parallel-evolution b{color:var(--blue)}.parallel-evolution span{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:650}.parallel-evolution i{font-style:normal;color:var(--muted)}
+.layer-badge{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle;border:1px solid var(--line)}.layer-main{background:var(--green2);color:var(--green)}.layer-advanced{background:var(--amber2);color:var(--amber)}.layer-reference{background:var(--violet2);color:var(--violet)}
+.reading-legend{margin:0 8px 14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}.reading-legend span{display:inline-block;margin:3px 4px 3px 0}
+@media(max-width:800px){.parallel-evolution>div{display:flex;flex-wrap:wrap}.parallel-evolution>div>b{flex-basis:100%}}
+</style></head>
+<body><header class="topbar"><button id="menu" class="menu-btn" aria-label="打开目录">☰</button><div class="brand">AI Agent 学习材料</div><input id="search" type="search" placeholder="搜索章节内容…" aria-label="搜索章节内容"><div id="progress" class="progress"></div></header>
+<div class="layout"><aside id="sidebar" class="sidebar"><h2>课程目录</h2><div class="reading-legend"><b>阅读层级</b><br><span class="layer-badge layer-main">主线</span><span class="layer-badge layer-advanced">进阶</span><span class="layer-badge layer-reference">附录参考</span></div><nav class="toc"><a class="part" href="#ai-agent-从提示词到智能体工程">AI Agent：从提示词到智能体工程</a>
+<a class="chapter" href="#前言-如何理解-ai-agent-的演进">前言：如何理解 AI Agent 的演进</a>
+<a class="part" href="#第一篇-agent-出现之前-从确定性程序到大语言模型">第一篇：Agent 出现之前——从确定性程序到大语言模型</a>
+<a class="chapter" href="#第1章-传统软件如何完成任务">［主线］第1章 传统软件如何完成任务</a>
+<a class="chapter" href="#第2章-大语言模型带来的变化">［主线］第2章 大语言模型带来的变化</a>
+<a class="chapter" href="#第3章-早期-llm-agent-浪潮">［主线］第3章 早期 LLM Agent 浪潮</a>
+<a class="part" href="#第二篇-prompt-engineering-首先控制模型如何思考和回答">第二篇：Prompt Engineering——首先控制模型如何思考和回答</a>
+<a class="chapter" href="#第4章-为什么出现提示词工程">［主线］第4章 为什么出现提示词工程</a>
+<a class="chapter" href="#第5章-提示词工程的核心结构">［主线］第5章 提示词工程的核心结构</a>
+<a class="chapter" href="#第6章-提示词工程的主要模式">［主线］第6章 提示词工程的主要模式</a>
+<a class="chapter" href="#第7章-提示词工程的瓶颈">［主线］第7章 提示词工程的瓶颈</a>
+<a class="part" href="#第三篇-tool-use-rag-与-mcp-让-agent-连接外部世界">第三篇：Tool Use、RAG 与 MCP——让 Agent 连接外部世界</a>
+<a class="chapter" href="#第8章-为什么模型需要工具">［主线］第8章 为什么模型需要工具</a>
+<a class="chapter" href="#第9章-agent-工具系统">［主线］第9章 Agent 工具系统</a>
+<a class="chapter" href="#第10章-rag-与外部知识">［主线］第10章 RAG 与外部知识</a>
+<a class="chapter" href="#第11章-为什么需要-mcp">［主线］第11章 为什么需要 MCP</a>
+<a class="chapter" href="#第12章-mcp-的核心架构">［主线］第12章 MCP 的核心架构</a>
+<a class="chapter" href="#第13章-mcp-的核心能力">［主线］第13章 MCP 的核心能力</a>
+<a class="chapter" href="#第14章-从工具调用到真正的-agent">［主线］第14章 从工具调用到真正的 Agent</a>
+<a class="chapter" href="#第15章-mcp-中的控制权模型">［进阶］第15章 MCP 中的控制权模型</a>
+<a class="chapter" href="#第16章-mcp-的连接与执行流程">［进阶］第16章 MCP 的连接与执行流程</a>
+<a class="chapter" href="#第17章-mcp-的传输方式">［进阶］第17章 MCP 的传输方式</a>
+<a class="chapter" href="#第18章-mcp-与-agent-能力生态">［进阶］第18章 MCP 与 Agent 能力生态</a>
+<a class="chapter" href="#第19章-为什么提示词工程演进为上下文工程">［主线］第19章 为什么提示词工程演进为上下文工程</a>
+<a class="chapter" href="#第20章-agent-上下文的组成">［主线］第20章 Agent 上下文的组成</a>
+<a class="chapter" href="#第21章-上下文工程的核心操作">［主线］第21章 上下文工程的核心操作</a>
+<a class="chapter" href="#第22章-memory-设计">［主线］第22章 Memory 设计</a>
+<a class="chapter" href="#第23章-长任务中的上下文管理">［主线］第23章 长任务中的上下文管理</a>
+<a class="part" href="#第五篇-agent-harness-基础-先建立智能体的运行底座">第五篇：Agent Harness 基础——先建立智能体的运行底座</a>
+<a class="chapter" href="#第24章-为什么-agent-必须先有-harness-底座">［主线］第24章 为什么 Agent 必须先有 Harness 底座</a>
+<a class="chapter" href="#第25章-agent-harness-的组成">［主线］第25章 Agent Harness 的组成</a>
+<a class="chapter" href="#第26章-harness-中的执行环境">［进阶］第26章 Harness 中的执行环境</a>
+<a class="chapter" href="#第27章-harness-中的控制机制">［进阶］第27章 Harness 中的控制机制</a>
+<a class="chapter" href="#第28章-harness-中的-mcp-管理">［进阶］第28章 Harness 中的 MCP 管理</a>
+<a class="part" href="#第六篇-loop-engineering-在-harness-上设计持续行动与多层反馈">第六篇：Loop Engineering——在 Harness 上设计持续行动与多层反馈</a>
+<a class="chapter" href="#第29章-为什么单次推理必须演进为循环">［主线］第29章 为什么单次推理必须演进为循环</a>
+<a class="chapter" href="#第30章-基础-agent-loop">［主线］第30章 基础 Agent Loop</a>
+<a class="chapter" href="#第31章-循环中的控制机制">［进阶］第31章 循环中的控制机制</a>
+<a class="chapter" href="#第32章-循环的主要模式">［进阶］第32章 循环的主要模式</a>
+<a class="chapter" href="#第33章-多层循环与-loop-stack">［进阶］第33章 多层循环与 Loop Stack</a>
+<a class="chapter" href="#第34章-loop-engineering-的失败模式">［进阶］第34章 Loop Engineering 的失败模式</a>
+<a class="part" href="#第七篇-workflow-与-graph-engineering-控制复杂任务的结构">第七篇：Workflow 与 Graph Engineering——控制复杂任务的结构</a>
+<a class="chapter" href="#第35章-为什么仅靠自由循环还不够">［主线］第35章 为什么仅靠自由循环还不够</a>
+<a class="chapter" href="#第36章-workflow-与-agent-的区别">［主线］第36章 Workflow 与 Agent 的区别</a>
+<a class="chapter" href="#第37章-常见工作流模式">［进阶］第37章 常见工作流模式</a>
+<a class="chapter" href="#第38章-graph-engineering-的核心概念">［进阶］第38章 Graph Engineering 的核心概念</a>
+<a class="chapter" href="#第39章-graph-engineering-的设计方法">［进阶］第39章 Graph Engineering 的设计方法</a>
+<a class="chapter" href="#第40章-graph-engineering-的取舍">［进阶］第40章 Graph Engineering 的取舍</a>
+<a class="part" href="#第八篇-multi-agent-从一个-agent-到多个专业角色">第八篇：Multi-Agent——从一个 Agent 到多个专业角色</a>
+<a class="chapter" href="#第41章-为什么出现-multi-agent">［主线］第41章 为什么出现 Multi-Agent</a>
+<a class="chapter" href="#第42章-multi-agent-架构模式">［进阶］第42章 Multi-Agent 架构模式</a>
+<a class="chapter" href="#第43章-多-agent-协作机制">［进阶］第43章 多 Agent 协作机制</a>
+<a class="chapter" href="#第44章-multi-agent-的适用边界">［进阶］第44章 Multi-Agent 的适用边界</a>
+<a class="part" href="#第九篇-harness-engineering-进阶-从运行底座到系统优化">第九篇：Harness Engineering 进阶——从运行底座到系统优化</a>
+<a class="chapter" href="#第45章-harness-engineering-的优化目标">［进阶］第45章 Harness Engineering 的优化目标</a>
+<a class="chapter" href="#第46章-harness-与其他工程范式的关系">［进阶］第46章 Harness 与其他工程范式的关系</a>
+<a class="part" href="#第十篇-evaluation-与-observability-从-看起来能用-到-可证明可靠">第十篇：Evaluation 与 Observability——从“看起来能用”到“可证明可靠”</a>
+<a class="chapter" href="#第47章-为什么-agent-必须被评估">［主线］第47章 为什么 Agent 必须被评估</a>
+<a class="chapter" href="#第48章-agent-评估体系">［进阶］第48章 Agent 评估体系</a>
+<a class="chapter" href="#第49章-trace-与失败分析">［进阶］第49章 Trace 与失败分析</a>
+<a class="chapter" href="#第50章-eval-driven-harness-engineering">［进阶］第50章 Eval-Driven Harness Engineering</a>
+<a class="part" href="#第十一篇-安全与生产化-agent-进入真实业务系统">第十一篇：安全与生产化——Agent 进入真实业务系统</a>
+<a class="chapter" href="#第51章-agent-特有的安全问题">［主线］第51章 Agent 特有的安全问题</a>
+<a class="chapter" href="#第52章-mcp-特有的安全问题">［进阶］第52章 MCP 特有的安全问题</a>
+<a class="chapter" href="#第53章-agent-与-mcp-权限设计">［进阶］第53章 Agent 与 MCP 权限设计</a>
+<a class="chapter" href="#第54章-生产级-agent-架构">［进阶］第54章 生产级 Agent 架构</a>
+<a class="chapter" href="#第55章-mcp-gateway-与企业治理">［进阶］第55章 MCP Gateway 与企业治理</a>
+<a class="chapter" href="#第56章-生产化工程问题">［进阶］第56章 生产化工程问题</a>
+<a class="part" href="#第十二篇-完整演进路线与架构选择">第十二篇：完整演进路线与架构选择</a>
+<a class="chapter" href="#第57章-agent-工程范式的演进全景">［主线］第57章 Agent 工程范式的演进全景</a>
+<a class="chapter" href="#第58章-每轮演进解决的问题">［主线］第58章 每轮演进解决的问题</a>
+<a class="chapter" href="#第59章-架构选择方法">［主线］第59章 架构选择方法</a>
+<a class="chapter" href="#第60章-mcp-的架构选择方法">［主线］第60章 MCP 的架构选择方法</a>
+<a class="chapter" href="#第61章-agent-成熟度模型">［主线］第61章 Agent 成熟度模型</a>
+<a class="part" href="#第十三篇-学习实践路线">第十三篇：学习实践路线</a>
+<a class="chapter" href="#第62章-入门实践-构建最小-agent">［主线］第62章 入门实践：构建最小 Agent</a>
+<a class="chapter" href="#第63章-mcp-实践-标准化连接外部能力">［进阶］第63章 MCP 实践：标准化连接外部能力</a>
+<a class="chapter" href="#第64章-进阶实践-构建可靠-agent">［进阶］第64章 进阶实践：构建可靠 Agent</a>
+<a class="chapter" href="#第65章-高阶实践-构建-agent-harness">［进阶］第65章 高阶实践：构建 Agent Harness</a>
+<a class="chapter" href="#第66章-综合案例设计">［进阶］第66章 综合案例设计</a>
+<a class="part" href="#附录">附录</a>
+<a class="chapter" href="#附录a-核心术语表">附录A：核心术语表</a>
+<a class="chapter" href="#附录b-agent-架构模式索引">附录B：Agent 架构模式索引</a>
+<a class="chapter" href="#附录c-常见失败模式索引">附录C：常见失败模式索引</a>
+<a class="chapter" href="#附录d-prompt-engineering-检查清单">附录D：Prompt Engineering 检查清单</a>
+<a class="chapter" href="#附录e-context-engineering-检查清单">附录E：Context Engineering 检查清单</a>
+<a class="chapter" href="#附录f-loop-engineering-检查清单">附录F：Loop Engineering 检查清单</a>
+<a class="chapter" href="#附录g-graph-engineering-检查清单">附录G：Graph Engineering 检查清单</a>
+<a class="chapter" href="#附录h-harness-engineering-检查清单">附录H：Harness Engineering 检查清单</a>
+<a class="chapter" href="#附录i-agent-安全检查清单">附录I：Agent 安全检查清单</a>
+<a class="chapter" href="#附录j-agent-评估指标清单">附录J：Agent 评估指标清单</a>
+<a class="chapter" href="#附录k-技术框架与工具生态">附录K：技术框架与工具生态</a>
+<a class="chapter" href="#附录l-延伸阅读与参考资料">附录L：延伸阅读与参考资料</a>
+<a class="chapter" href="#附录m-mcp-核心术语表">附录M：MCP 核心术语表</a>
+<a class="chapter" href="#附录n-mcp-消息与生命周期速查">附录N：MCP 消息与生命周期速查</a>
+<a class="chapter" href="#附录o-mcp-tools-resources-prompts-对照表">附录O：MCP Tools、Resources、Prompts 对照表</a>
+<a class="chapter" href="#附录p-mcp-server-设计检查清单">附录P：MCP Server 设计检查清单</a>
+<a class="chapter" href="#附录q-mcp-client-设计检查清单">附录Q：MCP Client 设计检查清单</a>
+<a class="chapter" href="#附录r-mcp-安全检查清单">附录R：MCP 安全检查清单</a>
+<a class="chapter" href="#附录s-常见-mcp-server-类型与使用场景">附录S：常见 MCP Server 类型与使用场景</a>
+<a class="chapter" href="#附录t-ai-agent-发展时间线">附录T：AI Agent 发展时间线</a></nav></aside>
+<main><h1 id="ai-agent-从提示词到智能体工程" class="">AI Agent：从提示词到智能体工程<a class="anchor" href="#ai-agent-从提示词到智能体工程" aria-label="链接到本节">#</a></h1>
+<blockquote>一份按照能力演进路线组织的 AI Agent 学习材料</blockquote>
+<h2 id="前言-如何理解-ai-agent-的演进" class="">前言：如何理解 AI Agent 的演进<a class="anchor" href="#前言-如何理解-ai-agent-的演进" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual visual-wide semantic-visual"><figcaption>三条并行演进路线：能力、工程、生态协议相互影响，但不互相替代</figcaption>
+<div class="parallel-evolution" role="img" aria-label="能力路线从生成到长任务；工程路线从提示词、上下文和状态，到 Agent Harness、循环、图、Harness Engineering 与评估；生态协议路线从函数调用和插件 API 到 MCP 与网关治理。">
+  <div><b>能力演进</b><span>生成</span><i>→</i><span>检索</span><i>→</i><span>工具调用</span><i>→</i><span>多步行动</span><i>→</i><span>长任务</span></div>
+  <div><b>工程演进</b><span>Prompt</span><i>→</i><span>Context · State</span><i>→</i><span>Agent Harness · Loop</span><i>→</i><span>Graph</span><i>→</i><span>Harness Engineering · Evaluation</span></div>
+  <div><b>生态与协议</b><span>Function Calling</span><i>→</i><span>Plugins · API</span><i>→</i><span>MCP</span><i>→</i><span>Gateway · 治理</span></div>
+</div><p class="visual-conclusion">Agent Harness 是运行构件，Harness Engineering 是对该底座进行系统优化的工程视角；箭头不表示替代或成熟度排名。</p></figure>
+<p>AI Agent 不是沿一条直线“升级”出来的单一技术，而是三类变化相互影响的结果。为了避免把历史先后误读为技术高低，本材料将演进拆成三条并行路线：</p>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>核心问题</th><th>典型变化</th><th>不能怎样理解</th></tr></thead><tbody>
+<tr><td>能力演进</td><td>系统能够完成什么</td><td>生成 → 检索 → 工具调用 → 多步行动 → 长任务</td><td>后一能力不必替代前一能力</td></tr>
+<tr><td>工程演进</td><td>怎样让能力可靠运行</td><td>Prompt → Context / State → Agent Harness / Loop → Graph → Harness Engineering / Evaluation</td><td>不是每个简单 Agent 都要建设完整平台</td></tr>
+<tr><td>生态与协议演进</td><td>外部能力怎样接入和治理</td><td>函数调用 → 插件/API 集成 → MCP → Gateway / 治理</td><td>MCP 没有替代普通 API，也不等于 Agent 全部能力</td></tr>
+</tbody></table></div>
+<p>Prompt Engineering 没有被 Context Engineering 替代；Graph 与自由 Loop 可以嵌套；Multi-Agent 只在专业隔离、权限隔离或并行收益明确时使用；Harness 可以只是应用内部的一层轻量运行代码，不必一开始就拆成独立平台。</p>
+<h3 id="阅读分层-先学习-再深入-最后查阅" class="">阅读分层：先学习，再深入，最后查阅<a class="anchor" href="#阅读分层-先学习-再深入-最后查阅" aria-label="链接到本节">#</a></h3>
+<p>本材料同时保留教材、工程进阶和参考手册三种用途，但不要求线性读完全部内容。</p>
+<div class="table-wrap"><table><thead><tr><th>层级</th><th>阅读方式</th><th>建议内容</th><th>完成标准</th></tr></thead><tbody>
+<tr><td><strong>主线层</strong></td><td>按顺序阅读</td><td>第1—14章、第19—25章、第29—30章、第35—36章、第41章、第47章、第51章、第57—62章</td><td>能解释最小 Agent、工具、基础 MCP、Context、Harness、Loop 和架构选择</td></tr>
+<tr><td><strong>进阶层</strong></td><td>按问题选读</td><td>第14—17章、第26—28章、第31—46章、第48—56章、第63—66章</td><td>能设计恢复、权限、Graph、多 Agent、评估和生产治理</td></tr>
+<tr><td><strong>参考层</strong></td><td>需要时查询</td><td>附录 A—T</td><td>查术语、框架、MCP 版本、检查清单和历史时间线</td></tr>
+</tbody></table></div>
+<p>MCP 采用三级深度：初学者只需理解第11—13章的“解决什么问题、Host/Client/Server、Tools/Resources/Prompts”；第15—17章的控制权、生命周期和传输属于中级；2025/2026 双栈、MRTR、CIMD、Header 路由和扩展机制属于高级参考，可在第17章、生产治理章节和附录中按需查阅。</p>
+<h3 id="首次出现的术语标签" class="">首次出现的术语标签<a class="anchor" href="#首次出现的术语标签" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>Prompt Engineering［基础概念］</strong>：通过指令、示例和输出约束改善单次模型行为。</li>
+<li><strong>RAG［主流工程实践］</strong>：检索外部知识并以证据增强生成。</li>
+<li><strong>ReAct［成熟研究模式］</strong>：让面向任务的推理与行动交错。</li>
+<li><strong>MCP［主流开放协议］</strong>：标准化 AI Host 与外部能力的连接。</li>
+<li><strong>Agent Harness［工程构件／本文统称］</strong>：包围模型的工具、状态、权限、循环和执行环境；不要求必须是独立平台。</li>
+<li><strong>Harness Engineering［新兴术语］</strong>：系统优化 Agent 运行底座的工程视角。</li>
+<li><strong>Loop Engineering［新兴术语］</strong>：显式设计反馈循环、停止、预算和恢复策略。</li>
+<li><strong>Graph Engineering［本文归纳／新兴表达］</strong>：围绕状态、节点、边、路由和恢复设计复杂流程。</li>
+<li><strong>Ralph Loop［社区模式］</strong>：通过外部循环反复把目标与执行结果送回编码 Agent。</li>
+</ul>
+<p>这些标签描述本文采用的语义地位，不是行业认证。学习时始终追问：当前方案解决什么问题、失败模式是什么、增加的控制面是什么，以及复杂度是否值得。</p>
+<h1 id="第一篇-agent-出现之前-从确定性程序到大语言模型" class="part-title">第一篇：Agent 出现之前——从确定性程序到大语言模型<a class="anchor" href="#第一篇-agent-出现之前-从确定性程序到大语言模型" aria-label="链接到本节">#</a></h1>
+<h2 id="第1章-传统软件如何完成任务" class="">第1章 传统软件如何完成任务<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第1章-传统软件如何完成任务" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第1章 传统软件如何完成任务 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>Agent 类型</th><th>决策依据</th><th>优势</th><th>局限</th></tr></thead><tbody><tr><td>简单反射</td><td>当前感知与规则</td><td>清晰、快速</td><td>不能处理隐藏状态</td></tr><tr><td>基于模型</td><td>感知 + 内部世界状态</td><td>可处理部分不可见环境</td><td>状态模型需人工设计</td></tr><tr><td>基于目标</td><td>状态 + 目标 + 规划</td><td>能比较行动路径</td><td>开放语言目标难形式化</td></tr><tr><td>基于效用</td><td>结果效用与不确定性</td><td>可做权衡</td><td>效用函数难定义</td></tr><tr><td>LLM Agent</td><td>语言上下文 + 工具观察</td><td>适应非结构化任务</td><td>概率性、需要 Harness 约束</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>LLM Agent 继承感知—决策—行动框架；变化在于通用语言模型成为语义决策器。</p></figure>
+<p>传统软件把需求转化为明确输入、规则和输出。相同输入在相同环境下通常得到相同结果，因此容易测试、调试和审计。状态机与工作流进一步把复杂业务拆成状态、事件和转移条件，使订单、审批和支付等流程可靠运行。</p>
+<h3 id="1-1-agent-并不是大语言模型时代才出现" class="">1.1 “Agent”并不是大语言模型时代才出现<a class="anchor" href="#1-1-agent-并不是大语言模型时代才出现" aria-label="链接到本节">#</a></h3>
+<p>经典 AI 早已用 Agent 描述能够感知环境并采取行动的系统。Russell 与 Norvig 的理性 Agent 框架把 Agent 看作从感知序列映射到行动的程序；常见类型包括简单反射 Agent、基于模型的 Agent、基于目标的 Agent、基于效用的 Agent和学习 Agent。机器人通过传感器与执行器作用于物理环境，软件 Agent 则可以读取事件、数据库或网络消息并调用软件接口。</p>
+<p>传统 Agent 往往依赖人工定义的状态表示、规则、规划器、效用函数或强化学习策略。它们在边界清楚的环境中可验证性强，却难以直接处理开放自然语言、隐含意图和跨领域知识。LLM Agent 的新意不是首次提出“感知—决策—行动”，而是把大语言模型作为通用语义决策器，使同一循环能够解释非结构化输入、临时分解任务并选择工具。</p>
+<p>参考：<a href="https://people.eecs.berkeley.edu/~russell/aima1e/chapter02.pdf" target="_blank" rel="noopener">Artificial Intelligence: A Modern Approach，Chapter 2: Intelligent Agents</a>、<a href="https://plato.stanford.edu/entries/artificial-intelligence/" target="_blank" rel="noopener">Stanford Encyclopedia of Philosophy：Artificial Intelligence</a>。</p>
+<h2 id="第2章-大语言模型带来的变化" class="">第2章 大语言模型带来的变化<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第2章-大语言模型带来的变化" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第2章 大语言模型带来的变化 · 演进阶段（7项）</figcaption><div class="semantic-flow" role="img" aria-label="2017 Transformer，2018—2019 预训练迁移，2020 In-Context Learning，2020 RAG，2021 浏览与工具，2022 CoT / ReAct，2022 ChatGPT"><span>2017 Transformer</span><b aria-hidden="true">→</b><span>2018—2019 预训练迁移</span><b aria-hidden="true">→</b><span>2020 In-Context Learning</span><b aria-hidden="true">→</b><span>2020 RAG</span><b aria-hidden="true">→</b><span>2021 浏览与工具</span><b aria-hidden="true">→</b><span>2022 CoT / ReAct</span><b aria-hidden="true">→</b><span>2022 ChatGPT</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<p>大语言模型根据上下文预测后续内容，能够在同一接口中完成分类、抽取、改写、总结、推理和代码生成。它的通用性以概率性为代价：输出受措辞、上下文顺序、模型版本和采样参数影响，语言流畅也不保证事实正确。</p>
+<h3 id="2-1-2017-2022-llm-agent-浪潮之前的技术前史" class="">2.1 2017—2022：LLM Agent 浪潮之前的技术前史<a class="anchor" href="#2-1-2017-2022-llm-agent-浪潮之前的技术前史" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>时间</th><th>技术或工作</th><th>对后来 LLM Agent 的意义</th></tr></thead><tbody>
+<tr><td>2017</td><td>Transformer / Attention Is All You Need</td><td>提供高度并行、可扩展的序列建模架构，成为大模型底座</td></tr>
+<tr><td>2018—2019</td><td>预训练语言模型与规模化迁移学习</td><td>通用语言表示开始替代大量任务专用模型</td></tr>
+<tr><td>2020</td><td>GPT-3 与 In-Context Learning</td><td>任务可以通过自然语言指令和少量示例临时指定，无需每次更新参数</td></tr>
+<tr><td>2020</td><td>RAG</td><td>把参数记忆与可更新的外部检索结合，提供知识来源和更新路径</td></tr>
+<tr><td>2021</td><td>WebGPT 等浏览与工具研究</td><td>模型开始通过搜索、浏览和引用外部证据完成开放问题</td></tr>
+<tr><td>2022</td><td>Chain-of-Thought、ReAct 等方法</td><td>多步推理、行动和环境观察被组织成可迭代轨迹</td></tr>
+<tr><td>2022-11</td><td>ChatGPT</td><td>对话式指令跟随进入大众使用，为 2023 Agent 产品浪潮提供交互入口</td></tr>
+</tbody></table></div>
+<p>这些工作分别解决模型架构、任务适配、外部知识、工具交互和多步推理问题，并不是从一开始就在构建今天所说的 Agent 平台。2023 年的 AutoGPT、BabyAGI 与 Plugins，是这些能力在社区和产品层面汇合后的早期浪潮。</p>
+<p>参考：<a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Transformer 论文</a>、<a href="https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html" target="_blank" rel="noopener">GPT-3 / Few-shot Learning</a>、<a href="https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html" target="_blank" rel="noopener">RAG 论文</a>、<a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct 论文</a>。</p>
+<h2 id="第3章-早期-llm-agent-浪潮" class="">第3章 早期 LLM Agent 浪潮<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第3章-早期-llm-agent-浪潮" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第3章 早期 LLM Agent 浪潮 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>项目或模式</th><th>历史价值</th><th>当前学习价值</th><th>生产建议</th></tr></thead><tbody><tr><td>ChatGPT Plugins</td><td>开放第三方能力</td><td>理解发现与授权</td><td>历史形态，不直接采用</td></tr><tr><td>BabyAGI</td><td>极简任务循环</td><td>理解队列与终止</td><td>不作为默认架构</td></tr><tr><td>AutoGPT</td><td>普及自治 Agent</td><td>理解开放循环风险</td><td>需按场景重新设计</td></tr><tr><td>ReAct</td><td>推理与行动交错</td><td>基础工具循环模式</td><td>可局部采用，非完整系统</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>这是 2023 前后的 LLM Agent 浪潮，不是 Agent 概念的起点，也不是生产架构排行榜。</p></figure>
+<p>最早的 LLM 应用通常只是“系统提示词 + 用户消息 + 模型回复”。当系统加入工具选择、环境观察、状态更新和终止判断后，才形成最小 Agent 闭环。早期项目的意义主要是建立历史锚点，不代表今天应直接照搬其架构。</p>
+<div class="table-wrap"><table><thead><tr><th>项目或模式</th><th>历史价值</th><th>当前学习价值</th><th>是否建议直接用于生产</th></tr></thead><tbody>
+<tr><td>ChatGPT Plugins（2023）</td><td>推动对话模型连接实时信息和第三方服务</td><td>理解开放能力生态、发现和授权问题</td><td>否；历史产品形态已被后续接口替代</td></tr>
+<tr><td>BabyAGI（2023）</td><td>用极简代码展示任务创建、排序、执行循环</td><td>理解任务队列、任务膨胀和终止困难</td><td>不作为默认架构</td></tr>
+<tr><td>AutoGPT（2023）</td><td>推动通用自治 Agent 进入大众视野</td><td>理解开放循环、记忆、工具与错误累积</td><td>否；需结合具体版本、约束和场景重新设计</td></tr>
+<tr><td>ReAct（2022/2023）</td><td>建立推理与行动交错的研究模式</td><td>仍是理解工具循环的基础模式</td><td>可作为局部模式，不等于完整生产系统</td></tr>
+</tbody></table></div>
+<p>Plugins 侧重能力接入，BabyAGI 侧重任务队列，AutoGPT 侧重长循环自治，ReAct 侧重决策—行动—观察模式。它们不是严格继承链，也不能按发布时间判断先进程度。</p>
+<p>一个最小 Agent 至少包括模型、目标、工具、状态和循环。早期系统容易误选工具、生成非法参数、忘记目标、无限重试或把未验证结果当作事实。后续 Prompt、Context、Harness、Loop、Graph 和 Evaluation 工程，都是在给闭环增加可解释的控制面。</p>
+<p>参考：<a href="https://openai.com/blog/chatgpt-plugins" target="_blank" rel="noopener">OpenAI：ChatGPT plugins</a>、<a href="https://github.com/Significant-Gravitas/AutoGPT" target="_blank" rel="noopener">AutoGPT 项目</a>、<a href="https://github.com/yoheinakajima/babyagi_archive" target="_blank" rel="noopener">BabyAGI 原始项目归档</a>、<a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct 论文</a>。</p>
+<h1 id="第二篇-prompt-engineering-首先控制模型如何思考和回答" class="part-title">第二篇：Prompt Engineering——首先控制模型如何思考和回答<a class="anchor" href="#第二篇-prompt-engineering-首先控制模型如何思考和回答" aria-label="链接到本节">#</a></h1>
+<h2 id="第4章-为什么出现提示词工程" class="">第4章 为什么出现提示词工程<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第4章-为什么出现提示词工程" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第4章 为什么出现提示词工程 · 本章知识结构（6项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>同一个模型为什么会产生不同结果</span></div><div><b>2</b><span>自然语言指令的歧义</span></div><div><b>3</b><span>模型能力与任务表达之间的鸿沟</span></div><div><b>4</b><span>从“与模型聊天”到“设计模型输入”</span></div><div><b>5</b><span>提示词工程解决的问题</span></div><div><b>6</b><span>提示词工程不能解决的问题</span></div></div></figure>
+<blockquote><strong>Prompt Engineering［基础概念］</strong>：控制模型如何理解任务和组织输出。</blockquote>
+<p>模型具有能力，不等于它会按产品需要使用能力。含糊指令会让模型自行补全目标、受众、格式和边界，而这些隐含假设经常与用户意图不同。提示词工程由此出现：工程师不再只是“提问”，而是设计模型任务接口。</p>
+<p>提示词工程通过明确目标、背景、约束、示例和验收标准，降低任务表达与模型行为之间的鸿沟。它适合解决指令不清、格式不稳、步骤遗漏等问题，却无法补充模型没有的实时数据，也无法单独保证外部操作安全。它是 Agent 工程的第一层控制，而不是全部控制。</p>
+<p>参考：<a href="https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html" target="_blank" rel="noopener">GPT-3 / In-Context Learning</a>。</p>
+<h2 id="第5章-提示词工程的核心结构" class="">第5章 提示词工程的核心结构<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第5章-提示词工程的核心结构" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第5章 提示词工程的核心结构 · 本章知识结构（8项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>角色与目标</span></div><div><b>2</b><span>任务说明</span></div><div><b>3</b><span>背景信息</span></div><div><b>4</b><span>约束条件</span></div><div><b>5</b><span>示例</span></div><div><b>6</b><span>输出格式</span></div><div><b>7</b><span>验收标准</span></div><div><b>8</b><span>错误处理要求</span></div></div></figure>
+<p>高质量提示词通常包含八类要素。角色说明模型站在什么职责上；目标定义最终要完成什么；任务说明给出操作范围；背景信息补充决策所需事实；约束条件说明禁止事项、资源预算和边界；示例展示输入输出模式；输出格式便于程序解析；验收标准定义何时算完成。</p>
+<p>这些要素不必机械堆叠。简单任务只需明确目标和格式，复杂任务才需要分层说明。关键是消除会影响结果的歧义。例如“写一份报告”远不如“面向技术负责人，比较三种方案，给出适用条件、风险和推荐结论，并使用 Markdown 表格”可执行。错误处理要求也很重要：应告诉模型缺少信息时提问、工具失败时报告、证据不足时表达不确定性。</p>
+<h2 id="第6章-提示词工程的主要模式" class="">第6章 提示词工程的主要模式<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第6章-提示词工程的主要模式" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第6章 提示词工程的主要模式 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>模式</th><th>是否需要示例</th><th>最适合</th><th>主要代价</th></tr></thead><tbody><tr><td>Zero-shot</td><td>否</td><td>规则清楚、模型熟悉的任务</td><td>边界模糊时不稳定</td></tr><tr><td>Few-shot</td><td>是</td><td>分类边界、语气和格式需要示范</td><td>示例可能带入偏差</td></tr><tr><td>结构化输出</td><td>否</td><td>结果需要被程序解析</td><td>Schema 设计和校验成本</td></tr><tr><td>Prompt Chaining</td><td>按步骤决定</td><td>可拆成固定阶段的复杂任务</td><td>延迟增加、错误会传递</td></tr><tr><td>生成—评审—修改</td><td>需要评价标准</td><td>质量可通过反馈逐轮提高</td><td>Token 与运行时间增加</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>模式可以组合；先用最简单方式，只有当评估暴露稳定性问题时再增加示例、分步或评价循环。</p></figure>
+<p>Zero-shot 直接描述任务，适合模型已经熟悉的常见模式；Few-shot 提供少量示例，用于稳定分类边界、语气或格式。结构化输出通过 JSON Schema、表格或固定字段降低下游解析难度。任务分步把复杂目标拆成若干较容易的判断，Prompt Chaining 则让一个步骤的输出成为下一步骤的输入。</p>
+<p>对需要质量提升的任务，可以使用“生成—批评—修改”：先产出草稿，再按明确标准检查，最后根据反馈修订。自我检查必须绑定可验证标准，否则模型容易只重复“结果正确”。所谓思维分解的价值主要在于让任务结构更清晰；生产系统更应关注可观察的中间产物、工具结果和验证证据，而不是依赖模型输出冗长的内部推理文字。</p>
+<h3 id="示例-同一个分类任务怎样写-zero-shot-与-few-shot" class="">示例：同一个分类任务怎样写 Zero-shot 与 Few-shot<a class="anchor" href="#示例-同一个分类任务怎样写-zero-shot-与-few-shot" aria-label="链接到本节">#</a></h3>
+<p>任务是把客户消息分成 <code>退款</code>、<code>技术故障</code>、<code>产品咨询</code> 三类。</p>
+<p><strong>Zero-shot 写法：</strong>不给示例，只把规则和输出说清楚。</p>
+<div class="code-example"><span class="code-lang">text</span><pre><code>你是客服分流助手。请将客户消息分类为：退款、技术故障、产品咨询。
+只返回一个分类名称，不要解释。
+
+客户消息：我升级后一直无法登录，重置密码也没用。</code></pre></div>
+<p>预期输出：<code>技术故障</code>。Zero-shot 适合分类边界直观、模型已经熟悉的任务。</p>
+<p><strong>Few-shot 写法：</strong>当边界容易混淆时，先给模型几个标注示例。</p>
+<div class="code-example"><span class="code-lang">text</span><pre><code>请将客户消息分类为：退款、技术故障、产品咨询。
+
+示例1
+输入：重复扣了两次费用，怎么退回来？
+输出：退款
+
+示例2
+输入：专业版是否支持单点登录？
+输出：产品咨询
+
+示例3
+输入：付款成功后页面一直显示未开通。
+输出：技术故障
+
+现在分类：我升级后一直无法登录，重置密码也没用。
+只返回分类名称。</code></pre></div>
+<p>Few-shot 的关键不是示例数量多，而是覆盖容易混淆的边界。若示例与规则冲突，模型通常会更加不稳定。</p>
+<h3 id="示例-prompt-chaining-怎样拆任务" class="">示例：Prompt Chaining 怎样拆任务<a class="anchor" href="#示例-prompt-chaining-怎样拆任务" aria-label="链接到本节">#</a></h3>
+<p>如果直接要求“阅读投诉并生成回复”，模型可能遗漏政策检查。可以拆成三次调用：</p>
+<p>1. <strong>抽取阶段</strong>：输出投诉事实、用户诉求和缺失信息。 2. <strong>政策阶段</strong>：根据事实检索退款政策，输出可执行范围和证据。 3. <strong>回复阶段</strong>：只使用前两步结果生成客户回复，并检查是否承诺了政策外事项。</p>
+<p>链式调用的收益是每一步更容易验证；代价是延迟增加，而且前一步错误会传递到后一步。</p>
+<h2 id="第7章-提示词工程的瓶颈" class="">第7章 提示词工程的瓶颈<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第7章-提示词工程的瓶颈" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第7章 提示词工程的瓶颈 · 演进阶段（5项）</figcaption><div class="semantic-flow" role="img" aria-label="短 Prompt，不断追加规则，指令冲突与窗口拥挤，动态选择信息，转向 Context Engineering"><span>短 Prompt</span><b aria-hidden="true">→</b><span>不断追加规则</span><b aria-hidden="true">→</b><span>指令冲突与窗口拥挤</span><b aria-hidden="true">→</b><span>动态选择信息</span><b aria-hidden="true">→</b><span>转向 Context Engineering</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<p>随着需求增加，团队常把所有规则、背景、工具说明和历史经验都塞进一个 System Prompt。结果是提示词越来越长，重要规则被淹没，不同指令互相冲突，维护者也难以判断一次修改影响了什么。</p>
+<p>更根本的问题是 Agent 的信息具有动态性：当前用户、任务阶段、工具可用性、文件状态和执行结果都会变化。静态 Prompt 既无法容纳全部信息，也不应该始终加载全部信息。因此工程焦点从“怎样写一句更好的指令”转向“每一步应该给模型哪些指令、数据、工具和状态”，即 Context Engineering。</p>
+<hr>
+<h1 id="第三篇-tool-use-rag-与-mcp-让-agent-连接外部世界" class="part-title">第三篇：Tool Use、RAG 与 MCP——让 Agent 连接外部世界<a class="anchor" href="#第三篇-tool-use-rag-与-mcp-让-agent-连接外部世界" aria-label="链接到本节">#</a></h1>
+<h2 id="第8章-为什么模型需要工具" class="">第8章 为什么模型需要工具<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第8章-为什么模型需要工具" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第8章 为什么模型需要工具 · 实际流程（7项）</figcaption><div class="semantic-flow" role="img" aria-label="模型识别行动需求，生成工具名与参数，Harness 校验 Schema，检查权限与用户确认，执行真实工具，规范化结果，把观察返回模型"><span>模型识别行动需求</span><b aria-hidden="true">→</b><span>生成工具名与参数</span><b aria-hidden="true">→</b><span>Harness 校验 Schema</span><b aria-hidden="true">→</b><span>检查权限与用户确认</span><b aria-hidden="true">→</b><span>执行真实工具</span><b aria-hidden="true">→</b><span>规范化结果</span><b aria-hidden="true">→</b><span>把观察返回模型</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>模型参数保存的是训练中形成的统计知识，不是实时数据库。它无法仅靠生成可靠地知道今天的天气、账户余额或仓库当前代码，也不应在精确计算、数据库写入和文件修改等场景中假装完成操作。工具让模型把“语言决策”转换成可执行动作。</p>
+<p>Tool Calling 通常由模型返回工具名称和结构化参数，宿主程序验证后执行，再把结果作为新消息交给模型。模型负责选择意图，代码负责真实执行。风险也随之出现：模型可能选错工具、生成危险参数、被恶意网页诱导调用高权限工具。因此工具系统必须配合参数校验、权限控制、用户确认、超时和审计。</p>
+<h2 id="第9章-agent-工具系统" class="">第9章 Agent 工具系统<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第9章-agent-工具系统" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第9章 Agent 工具系统 · 本章知识结构（10项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>工具的名称与描述</span></div><div><b>2</b><span>参数 Schema</span></div><div><b>3</b><span>工具发现</span></div><div><b>4</b><span>工具选择</span></div><div><b>5</b><span>工具调用</span></div><div><b>6</b><span>工具结果回传</span></div><div><b>7</b><span>工具错误处理</span></div><div><b>8</b><span>工具权限与最小授权</span></div><div><b>9</b><span>工具设计也是提示词设计</span></div><div><b>10</b><span>示例：可被模型正确理解的工具 Schema</span></div></div></figure>
+<p>工具描述相当于模型可见的 API 文档。名称应直接表达用途，描述要说明适用条件、禁止用途、参数含义和返回结构。参数 Schema 应尽量缩小选择空间，使用枚举、必填字段和范围约束，而不是让模型拼接任意字符串。工具数量较多时，应先发现或筛选相关工具，再把小规模候选集暴露给模型。</p>
+<p>一次完整调用包括发现、选择、参数生成、宿主验证、权限判断、执行、结果规范化和错误回传。错误应区分可重试故障、参数错误、权限拒绝和业务失败，避免 Agent 对所有异常盲目重试。工具输出要保留来源、时间和状态，不能只返回一段容易被误解的自然语言。工具设计本身也是上下文设计：模型是否能正确调用，往往取决于接口是否清晰。</p>
+<h3 id="示例-一个适合模型调用的工具定义" class="">示例：一个适合模型调用的工具定义<a class="anchor" href="#示例-一个适合模型调用的工具定义" aria-label="链接到本节">#</a></h3>
+<div class="code-example"><span class="code-lang">json</span><pre><code>{
+  &quot;name&quot;: &quot;get_order_status&quot;,
+  &quot;description&quot;: &quot;按订单号查询当前物流状态。只用于读取，不会修改订单。&quot;,
+  &quot;parameters&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;order_id&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;description&quot;: &quot;格式为 ORD- 加 8 位数字&quot;
+      }
+    },
+    &quot;required&quot;: [&quot;order_id&quot;],
+    &quot;additionalProperties&quot;: false
+  }
+}</code></pre></div>
+<p>“查询订单”是清晰用途；格式约束减少无效参数；“只读”明确副作用。若工具叫 <code>process_order</code>，既不说明查询还是修改，也没有权限含义，模型就更容易误用。</p>
+<h2 id="第10章-rag-与外部知识" class="">第10章 RAG 与外部知识<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第10章-rag-与外部知识" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第10章 RAG 与外部知识 · 实际流程（7项）</figcaption><div class="semantic-flow" role="img" aria-label="文档清洗与切分，建立索引，查询改写，混合召回，元数据过滤，重排序，生成并核验引用"><span>文档清洗与切分</span><b aria-hidden="true">→</b><span>建立索引</span><b aria-hidden="true">→</b><span>查询改写</span><b aria-hidden="true">→</b><span>混合召回</span><b aria-hidden="true">→</b><span>元数据过滤</span><b aria-hidden="true">→</b><span>重排序</span><b aria-hidden="true">→</b><span>生成并核验引用</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<blockquote><strong>RAG［主流工程实践］</strong>：用可更新、可引用的外部证据增强生成。</blockquote>
+<p>RAG 把知识从模型参数中移到可更新的数据源。典型流程是：文档清洗与切分、建立索引、根据查询召回候选片段、重排序、把相关证据交给模型生成答案。它适合企业知识库、产品文档和需要来源引用的问答。</p>
+<p>切分过小会丢失语义，过大会引入噪声；只依赖向量相似度可能漏掉关键词、时间和权限条件，因此常结合关键词检索、元数据过滤和重排序。Agentic RAG 让模型决定何时检索、如何改写查询、是否继续搜索和如何交叉验证。它提高灵活性，也增加延迟、成本和错误路径。RAG 能提供证据，却不能自动保证证据完整、最新或可信。</p>
+<h3 id="示例-一次-rag-查询如何逐步改进" class="">示例：一次 RAG 查询如何逐步改进<a class="anchor" href="#示例-一次-rag-查询如何逐步改进" aria-label="链接到本节">#</a></h3>
+<p>用户问：“企业版离职员工的数据保留多久？”直接向量检索可能召回“个人版账号删除”。较稳健的流程是：</p>
+<p>1. 查询改写为“企业版、成员离职、数据保留期限、管理员策略”。 2. 用产品版本和文档生效日期做元数据过滤。 3. 同时执行关键词检索与向量检索。 4. 重排序时优先官方管理员文档，而不是营销页面。 5. 回答中标明期限、适用条件、文档版本和引用链接。</p>
+<p>如果没有找到明确期限，正确行为是报告证据不足，而不是根据相似产品推测。</p>
+<p>参考：<a href="https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html" target="_blank" rel="noopener">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a>。</p>
+<h2 id="第11章-为什么需要-mcp" class="">第11章 为什么需要 MCP<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第11章-为什么需要-mcp" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual"><figcaption>MCP 把 N×M 的定制连接收敛为统一协议</figcaption>
+<div class="compare-connect">
+  <div><h4>私有集成</h4><div class="mini-grid"><span>Host A</span><span>⇄</span><span>Git</span><span>Host B</span><span>⇄</span><span>DB</span><span>Host C</span><span>⇄</span><span>SaaS</span></div><p>每个宿主分别适配每项能力</p></div>
+  <div class="versus">→</div>
+  <div><h4>MCP</h4><div class="protocol-line"><span>多个 Host</span><b>MCP</b><span>多个 Server</span></div><p>能力可发现、接口可复用、治理可集中</p></div>
+</div></figure>
+<blockquote><strong>主线层 · MCP 初级深度</strong>：本章只回答 MCP 解决什么问题。学完第11—13章即可继续 Agent 主线，不必先掌握传输、双栈和授权细节。</blockquote>
+<p>当每个 Agent 框架都为文件、数据库、SaaS 和内部系统编写私有插件时，会产生 Host × 能力数量的重复适配。<strong>MCP［主流开放协议］</strong> 标准化 AI Host 与外部能力之间的发现、描述和调用方式；Server 内部仍可使用 REST、数据库驱动或本地进程。</p>
+<p>MCP 不等同于 Function Calling。Function Calling 描述“模型怎样提出结构化工具意图”，MCP 描述“Host 怎样与独立能力服务通信并治理它”。MCP 也不替代普通 API：单应用连接一个稳定接口时，直接 API 往往更简单。学会 MCP 只代表掌握 Agent 的能力连接层，不等于掌握目标分解、Context、Loop、状态、权限、验证和 Evaluation。</p>
+<h3 id="示例-什么时候值得引入-mcp" class="">示例：什么时候值得引入 MCP<a class="anchor" href="#示例-什么时候值得引入-mcp" aria-label="链接到本节">#</a></h3>
+<p>单个 Agent 调用一个固定汇率 API，直接封装最简单；多个 AI Host 都要访问 Git、工单、知识库和数据库时，MCP 可以减少重复连接并统一发现。判断标准是跨 Host 复用、动态能力发现和治理需求，而不是概念是否流行。</p>
+<blockquote>本材料的 MCP 精确描述基于 <strong>2026-07-28</strong> 规范；旧实现明确标注“2025-era/Legacy”。</blockquote>
+<p>规范来源：<a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" target="_blank" rel="noopener">MCP 2026-07-28 Release</a>。</p>
+<h2 id="第12章-mcp-的核心架构" class="">第12章 MCP 的核心架构<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第12章-mcp-的核心架构" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual semantic-visual"><figcaption>第12章 MCP 的核心架构 · 2026-07-28 请求自描述架构</figcaption>
+<div class="prod-arch" role="img" aria-label="Host 内有模型、策略和多个 Client。每个请求携带版本、客户端身份与能力元数据，经 STDIO 或 Streamable HTTP 到 Server；Server 可独立处理请求。">
+  <div class="prod-top"><span>用户 / 模型</span><b>→</b><span>Host：策略、授权、上下文</span><b>→</b><span>Client</span></div>
+  <div class="prod-mid"><span>请求 _meta<br><small>版本 · 身份 · 能力</small></span><span>可选 server/discover</span><span>STDIO / Streamable HTTP</span></div>
+  <div class="prod-bottom"><span>Server A<br><small>Tools</small></span><span>Server B<br><small>Resources</small></span><span>Server C<br><small>Prompts</small></span></div>
+</div><p class="visual-conclusion"><b>关键变化：</b>没有必需 initialize 握手和协议 Session ID；业务状态仍须显式管理。</p></figure>
+<p>MCP 仍采用 Host—Client—Server 架构。Host 是用户面对的 AI 应用和最终信任中心，负责模型、用户交互、权限与上下文；Client 代表 Host 与某个 Server 通信；Server 暴露聚焦的 Tools、Resources 和 Prompts。不同 Server 的连接、凭证和返回内容应彼此隔离。</p>
+<h3 id="12-1-2026-07-28-的无状态协议核心" class="">12.1 2026-07-28 的无状态协议核心<a class="anchor" href="#12-1-2026-07-28-的无状态协议核心" aria-label="链接到本节">#</a></h3>
+<p>2025-era 实现通常通过 <code>initialize</code> / <code>initialized</code> 完成版本与能力协商，并可能使用 <code>Mcp-Session-Id</code> 维护会话。2026-07-28 删除这套必需握手和协议会话：每个请求都在 <code>_meta</code> 中自带协议版本、客户端身份和相关能力信息，Server 可以独立处理任一请求。需要预先了解 Server 能力时，Client 可选择调用 <code>server/discover</code>，但它不是调用其他方法的前置条件。</p>
+<p>“协议无状态”不等于“业务无状态”。长任务、登录态、游标和业务事务仍可存在，只是它们应作为明确的应用数据、任务扩展或授权状态管理，而不是依赖隐式 MCP 会话。Host 仍是控制中心，Server 返回的请求、内容和工具结果都不能自动视为用户授权。</p>
+<h3 id="12-2-兼容现实" class="">12.2 兼容现实<a class="anchor" href="#12-2-兼容现实" aria-label="链接到本节">#</a></h3>
+<p>SDK 或产品升级到新版本，并不代表自动使用 2026-07-28。Client 应显式支持版本选择：现代模式可先尝试 <code>server/discover</code>，兼容模式可在不支持时回退到 2025-era 握手；要求新语义的系统则应固定现代模式并对旧 Server 明确报错。</p>
+<h2 id="第13章-mcp-的核心能力" class="">第13章 MCP 的核心能力<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第13章-mcp-的核心能力" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第13章 MCP 的核心能力 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>能力</th><th>2026 定位</th><th>控制者</th><th>版本提示</th></tr></thead><tbody><tr><td>Tools</td><td>动作或动态查询</td><td>模型提出、Host 授权</td><td>核心原语</td></tr><tr><td>Resources</td><td>可寻址上下文</td><td>应用 / Host</td><td>核心原语</td></tr><tr><td>Prompts</td><td>可复用模板</td><td>用户或应用</td><td>核心原语</td></tr><tr><td>server/discover</td><td>可选能力预检</td><td>Client</td><td>2026</td></tr><tr><td>MRTR</td><td>缺输入时返回并重试</td><td>Server 请求、Client 决定</td><td>2026</td></tr><tr><td>Tasks</td><td>长任务</td><td>扩展定义</td><td>移至扩展</td></tr><tr><td>Roots / Sampling / Logging</td><td>旧式能力</td><td>—</td><td>2026 弃用</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>内容原语、控制流机制、扩展和弃用能力必须分开理解，不能放在同一层级无版本介绍。</p></figure>
+<p>2026-07-28 下最稳定的 Server 原语仍是 Tools、Resources 和 Prompts。Tools 表示动作或动态查询；Resources 表示可读取的上下文数据；Prompts 表示可复用的交互模板。三者可能都返回文本，但用途、发现方式和控制主体不同，不能因为数据形态相似而混用。</p>
+<div class="table-wrap"><table><thead><tr><th>能力</th><th>主要用途</th><th>典型控制者</th><th>例子</th></tr></thead><tbody>
+<tr><td>Tools</td><td>执行动作或动态查询</td><td>模型提出，Host 授权</td><td>查询订单、创建工单</td></tr>
+<tr><td>Resources</td><td>提供可寻址上下文</td><td>应用选择</td><td>文件、Schema、历史记录</td></tr>
+<tr><td>Prompts</td><td>复用交互模板</td><td>用户或应用选择</td><td>代码审查、周报模板</td></tr>
+<tr><td><code>server/discover</code></td><td>可选地发现 Server 元数据和能力</td><td>Client</td><td>现代连接预检</td></tr>
+<tr><td>MRTR</td><td>在一次请求需要额外输入时返回 <code>input_required</code></td><td>Server 提出，Client/用户决定</td><td>补字段、请求模型生成、询问边界</td></tr>
+</tbody></table></div>
+<p>2025-era 的 Server 可直接发起 <code>elicitation/create</code>、<code>sampling/createMessage</code>、<code>roots/list</code>。2026-07-28 用 <strong>MCP Request Templating and Retry（MRTR）</strong> 统一这类交互：Server 对原调用返回 <code>resultType: "input_required"</code> 和输入请求，Client 收集响应后重试原调用，并携带 <code>inputResponses</code>。因此现代模型中控制流回到原请求，重试、审计和恢复更清晰。</p>
+<p>列表响应还可以携带 <code>ttlMs</code>、<code>cacheScope</code>，并要求确定性顺序，便于 Client 安全缓存与判断失效范围。Tasks 已移到 <code>io.modelcontextprotocol/tasks</code> 扩展；Roots、Sampling、Logging 被标为弃用，教学或实现中必须注明版本。</p>
+<h2 id="第14章-从工具调用到真正的-agent" class="">第14章 从工具调用到真正的 Agent<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第14章-从工具调用到真正的-agent" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual semantic-visual"><figcaption>第14章 最小 Agent Loop · 在 MCP 高级细节之前先掌握行动闭环</figcaption>
+<div class="semantic-flow" role="img" aria-label="目标进入模型，模型决定行动，Harness 校验并执行工具，环境返回观察，系统更新状态并验证完成；未完成则继续。"><span>目标</span><b>→</b><span>Think<br><small>决定下一步</small></span><b>→</b><span>Act<br><small>校验并执行工具</small></span><b>→</b><span>Observe<br><small>读取真实结果</small></span><b>→</b><span>更新状态</span><b>→</b><span>验证完成</span></div><p class="visual-conclusion">理解这个闭环后即可继续 Context 与 Harness 主线；MCP 控制、传输和双栈细节属于连接层进阶。</p></figure>
+<blockquote><strong>ReAct［成熟研究模式］</strong>：推理与行动交错的基础模式，不等于完整生产系统。</blockquote>
+<p>一次 Tool Calling 是“模型提出动作—宿主执行—模型解释结果”；Agent 则会读取 Observation、更新状态、判断是否完成，并在必要时继续行动。经典 <strong>ReAct（Reason + Act）</strong> 方法由 Yao 等人在 2022 年论文中提出，并发表于 ICLR 2023：它把面向任务的推理轨迹与外部行动交错，使行动带回的新信息能够修正后续判断。</p>
+<h3 id="14-1-think-act-observe-的具体例子" class="">14.1 Think → Act → Observe 的具体例子<a class="anchor" href="#14-1-think-act-observe-的具体例子" aria-label="链接到本节">#</a></h3>
+<p>任务：“找出项目当前失败的单元测试并修复一个根因。”下面的 <code>Think</code> 是教学用的简短决策摘要，不要求暴露模型私有的完整思维链。</p>
+<div class="code-example"><span class="code-lang">text</span><pre><code>Think 1: 先获得可验证的失败信息，不能直接猜代码问题。
+Act 1: run_tests(scope=&quot;unit&quot;, max_failures=3)
+Observe 1: test_invoice_total 失败；期望 120，实际 102；堆栈指向 discount.py:48。
+
+Think 2: 需要查看实现与相关测试，判断是需求还是实现错误。
+Act 2: read_files(paths=[&quot;discount.py&quot;, &quot;tests/test_discount.py&quot;])
+Observe 2: 规则要求折扣后加税；实现却先加税再折扣。
+
+Think 3: 做最小修改，再用失败测试验证。
+Act 3: apply_patch(change=&quot;交换折扣与税费计算顺序&quot;)
+Observe 3: 文件修改成功。
+
+Think 4: 运行目标测试和相邻回归测试，不能以“写入成功”当作任务完成。
+Act 4: run_tests(scope=&quot;discount and invoice&quot;)
+Observe 4: 18 passed，0 failed。
+
+Finish: 报告根因、修改位置和测试证据。</code></pre></div>
+<p>这个流程的关键是每个行动都服务于一个待验证假设，Observation 必须改变下一步决策。若连续两轮没有新信息，应重规划或停止；若测试未通过，不能输出完成声明。ReAct 是一种研究与设计模式，不等于某个框架，也不等于必须把长篇内部推理展示给用户。</p>
+<p>参考：<a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct 论文</a>、<a href="https://mlanthology.org/iclr/2023/yao2023iclr-react/" target="_blank" rel="noopener">ICLR 2023 论文条目</a>。</p>
+<h2 id="第15章-mcp-中的控制权模型" class="">第15章 MCP 中的控制权模型<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第15章-mcp-中的控制权模型" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第15章 MCP 中的控制权模型 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>对象</th><th>谁提出</th><th>谁决定</th><th>核心风险</th></tr></thead><tbody><tr><td>Tool</td><td>模型或应用</td><td>Host / 用户</td><td>副作用</td></tr><tr><td>Resource</td><td>应用</td><td>Host</td><td>敏感数据</td></tr><tr><td>Prompt</td><td>用户或应用</td><td>Host</td><td>模板来源</td></tr><tr><td>MRTR 输入</td><td>Server</td><td>Client / 用户</td><td>诱导提供信息或额度</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>比较的是控制权与风险承担者，不是能力优劣。</p></figure>
+<p>MCP 的核心不是让模型获得更多权力，而是让控制权可区分。Tools 通常由模型提出、Host 决定是否执行；Resources 由应用选择是否进入上下文；Prompts 由用户或应用选择。能力可见不等于调用已授权，高风险写操作仍应按资源、参数和副作用二次确认。</p>
+<p>在 2026-07-28 中，Server 需要额外信息时通过 MRTR 返回 <code>input_required</code>。这只是一个请求：Client 可以拒绝、向用户询问、调用受控模型能力或提供有限信息。Server 不因此拥有 Host 的模型额度、文件范围或用户数据。旧式 Sampling/Elicitation/Roots 是理解历史实现的概念，不应再被无版本地列为现代核心能力。</p>
+<div class="table-wrap"><table><thead><tr><th>对象</th><th>谁提出</th><th>谁最终决定</th><th>比较的意义</th></tr></thead><tbody>
+<tr><td>Tool 调用</td><td>模型或应用</td><td>Host / 用户</td><td>控制真实副作用</td></tr>
+<tr><td>Resource 注入</td><td>应用</td><td>Host</td><td>控制模型能看到的数据</td></tr>
+<tr><td>Prompt 使用</td><td>用户或应用</td><td>Host</td><td>控制交互模板来源</td></tr>
+<tr><td>MRTR 输入请求</td><td>Server</td><td>Client / 用户</td><td>控制补充信息或模型能力是否提供</td></tr>
+</tbody></table></div>
+<p>这里比较的是控制权与风险承担者，不是在给能力排优劣。</p>
+<h2 id="第16章-mcp-的连接与执行流程" class="">第16章 MCP 的连接与执行流程<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第16章-mcp-的连接与执行流程" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第16章 MCP 的连接与执行流程 · 实际流程（8项）</figcaption><div class="semantic-flow" role="img" aria-label="建立传输，可选 discover，自描述 list/call，Host 授权，Server 执行，成功或 input_required，补输入重试，记录验证"><span>建立传输</span><b aria-hidden="true">→</b><span>可选 discover</span><b aria-hidden="true">→</b><span>自描述 list/call</span><b aria-hidden="true">→</b><span>Host 授权</span><b aria-hidden="true">→</b><span>Server 执行</span><b aria-hidden="true">→</b><span>成功或 input_required</span><b aria-hidden="true">→</b><span>补输入重试</span><b aria-hidden="true">→</b><span>记录验证</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>2026-07-28 的典型流程不再要求先初始化会话。Host 读取配置并建立 STDIO 或 HTTP 传输后，可以直接发送自描述请求；若需要能力预检，可先调用 <code>server/discover</code>。随后 Client 发现 Tools、Resources、Prompts，Host 筛选并注入必要描述，模型或应用提出使用，Harness 完成参数校验、权限判断和用户确认。</p>
+<div class="code-example"><span class="code-lang">text</span><pre><code>1. Host 建立传输
+2. Client 可选调用 server/discover
+3. Client 请求 tools/list（请求 _meta 带版本、身份、能力）
+4. 模型提出 tools/call
+5. Host 校验参数、权限与用户同意
+6. Server 返回结果；若缺信息则返回 input_required
+7. Client 收集 inputResponses 后重试原 tools/call
+8. Host 记录 Trace、更新状态并验证完成条件</code></pre></div>
+<p>2025-era Client 仍可能走 <code>initialize → initialized → list/call</code>。双栈实现必须把版本分支放在协议适配层，不能让业务代码同时假设“存在会话”和“每次请求自描述”。长调用还要支持超时、取消、幂等和明确的业务任务标识。</p>
+<h2 id="第17章-mcp-的传输方式" class="">第17章 MCP 的传输方式<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第17章-mcp-的传输方式" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第17章 MCP 的传输方式 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>维度</th><th>Legacy HTTP+SSE</th><th>Streamable HTTP</th><th>2026 现代用法</th></tr></thead><tbody><tr><td>端点</td><td>POST + SSE</td><td>单 endpoint</td><td>单 endpoint</td></tr><tr><td>会话</td><td>长连接关联</td><td>可有状态/无状态</td><td>协议核心无状态</td></tr><tr><td>反向输入</td><td>SSE 请求</td><td>可流式</td><td>MRTR + 重试</td></tr><tr><td>路由</td><td>端点/会话</td><td>endpoint</td><td>Method / Name Header</td></tr><tr><td>状态</td><td>弃用</td><td>2025 主线</td><td>当前主线</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>从双端点到单端点，再到请求自描述，目标是简化部署、恢复和横向扩展。</p></figure>
+<p>STDIO 适合本地 Server：Host 启动子进程，通过标准输入输出交换 JSON-RPC 消息。它部署简单，但 Server 代码继承本机权限，因此需要可信来源、固定命令、最小环境变量和文件系统隔离。</p>
+<h3 id="17-1-从-http-sse-到-streamable-http" class="">17.1 从 HTTP+SSE 到 Streamable HTTP<a class="anchor" href="#17-1-从-http-sse-到-streamable-http" aria-label="链接到本节">#</a></h3>
+<p>最初的远程传输使用两个端点：Client 通过 HTTP POST 发送消息，Server 通过长期 SSE 连接向 Client 推送消息。它支持双向异步通信，却带来双端点配置、连接恢复、代理兼容和会话关联复杂度。</p>
+<p>2025-03-26 起，<strong>Streamable HTTP</strong> 取代旧 HTTP+SSE：一个 MCP endpoint 同时接受 POST 与可选 GET，普通响应可以直接返回 JSON，需要流式传输时再使用 SSE。变化原因不是“不要流式”，而是用单端点统一普通请求与流式响应，降低部署和连接管理复杂度，并让 Server 可按需要选择无状态响应或流式会话。旧 HTTP+SSE 已在 2026-07-28 正式弃用，并提供不少于 12 个月的迁移窗口。</p>
+<h3 id="17-2-2026-07-28-对远程传输的进一步简化" class="">17.2 2026-07-28 对远程传输的进一步简化<a class="anchor" href="#17-2-2026-07-28-对远程传输的进一步简化" aria-label="链接到本节">#</a></h3>
+<p>现代核心取消初始化握手和 <code>Mcp-Session-Id</code>，每次 HTTP 请求自描述。<code>Mcp-Method</code> 与 <code>Mcp-Name</code> 请求头让网关无需解析 JSON body 就能路由和授权。由 MRTR 替代直接的 Server→Client 请求后，很多原先依赖持久双向流的交互可以变成“返回需要输入—Client 重试”的普通请求流程，更适合代理、负载均衡、Serverless 和故障恢复。</p>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>Legacy HTTP+SSE</th><th>2025 Streamable HTTP</th><th>2026-07-28 现代用法</th></tr></thead><tbody>
+<tr><td>端点</td><td>POST + 独立 SSE</td><td>单一 MCP endpoint</td><td>单一 endpoint</td></tr>
+<tr><td>会话</td><td>强依赖长连接关联</td><td>可有状态或无状态</td><td>协议核心无状态</td></tr>
+<tr><td>Server→Client 需求</td><td>直接通过 SSE 请求</td><td>可通过流式连接</td><td>MRTR <code>input_required</code> + 重试</td></tr>
+<tr><td>网关路由</td><td>常需解析消息/会话</td><td>可按 endpoint 管理</td><td>可用 <code>Mcp-Method</code> / <code>Mcp-Name</code> 头</td></tr>
+<tr><td>状态</td><td>已弃用</td><td>兼容 2025-era</td><td>当前主线</td></tr>
+</tbody></table></div>
+<h2 id="第18章-mcp-与-agent-能力生态" class="">第18章 MCP 与 Agent 能力生态<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第18章-mcp-与-agent-能力生态" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第18章 MCP 与 Agent 能力生态 · 本章知识结构（6项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>文件与开发工具</span></div><div><b>2</b><span>数据库与企业系统</span></div><div><b>3</b><span>搜索与浏览</span></div><div><b>4</b><span>多 Host 能力复用</span></div><div><b>5</b><span>Gateway 治理</span></div><div><b>6</b><span>协议版本与扩展登记</span></div></div></figure>
+<p>MCP 让文件系统、数据库、代码托管、搜索、企业 SaaS 和内部 API 能以统一形态接入多个 Host。标准化的收益来自复用与治理，而不是自动获得安全：Server 的描述、Schema、返回内容和依赖都属于外部输入，仍需来源审核、最小权限、结果隔离与审计。</p>
+<p>2026-07-28 强化了面向平台的能力：请求自描述适合横向扩展，<code>server/discover</code> 支持可选预检，方法/名称请求头便于网关路由，缓存提示减少重复列表请求，任务扩展让长任务能力与核心协议解耦。生态实现必须标注支持的协议版本和扩展，不能只写“支持 MCP”。</p>
+<h2 id="第19章-为什么提示词工程演进为上下文工程" class="">第19章 为什么提示词工程演进为上下文工程<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第19章-为什么提示词工程演进为上下文工程" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第19章 为什么提示词工程演进为上下文工程 · 演进阶段（5项）</figcaption><div class="semantic-flow" role="img" aria-label="只优化静态指令，纳入历史与工具，上下文随步骤变化，选择 / 压缩 / 隔离，形成 Context Engineering"><span>只优化静态指令</span><b aria-hidden="true">→</b><span>纳入历史与工具</span><b aria-hidden="true">→</b><span>上下文随步骤变化</span><b aria-hidden="true">→</b><span>选择 / 压缩 / 隔离</span><b aria-hidden="true">→</b><span>形成 Context Engineering</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<p>Prompt 通常指开发者主动编写的指令，而 Context 是一次模型调用可见的全部信息，包括指令、用户消息、历史、工具定义、检索结果、运行状态和输出格式。Agent 每执行一步，这些信息都会变化，因此仅优化一段静态提示词已经不足以保证行为。</p>
+<p>上下文窗口容量有限，过少会让模型缺乏事实，过多则会稀释重点、增加成本并引入冲突。Context Engineering 的任务是为每一步选择“正确的信息、正确的格式、正确的时机”。它不取代提示词工程，而是把提示词放入更大的动态信息系统中管理。</p>
+<h2 id="第20章-agent-上下文的组成" class="">第20章 Agent 上下文的组成<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第20章-agent-上下文的组成" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第20章 Agent 上下文的组成 · 本章知识结构（15项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>系统指令</span></div><div><b>2</b><span>用户任务</span></div><div><b>3</b><span>对话历史</span></div><div><b>4</b><span>工具定义</span></div><div><b>5</b><span>工具执行结果</span></div><div><b>6</b><span>外部知识</span></div><div><b>7</b><span>工作区状态</span></div><div><b>8</b><span>用户与环境信息</span></div><div><b>9</b><span>中间计划与任务状态</span></div><div><b>10</b><span>验收标准与安全策略</span></div><div><b>11</b><span>MCP Resources</span></div><div><b>12</b><span>MCP Resource Templates</span></div><div><b>13</b><span>MCP Prompts 与 Tool Results</span></div><div><b>14</b><span>多 MCP Server 的上下文聚合</span></div><div><b>15</b><span>外部上下文的可信度与来源标记</span></div></div></figure>
+<p>Agent 的模型上下文包括系统指令、用户目标、对话历史、工具定义、工具结果、外部知识、工作区状态、中间计划、环境约束和验收标准。不同信息具有不同生命周期：用户目标通常贯穿任务，工具结果可能只在局部步骤有用，项目规范可能跨会话长期有效。</p>
+<p>MCP 又引入可发现的 Resources、Resource Templates、Prompts 和 Tools。Host 不应把所有 Server 的全部描述一次性放进模型窗口，而应根据任务阶段筛选。来自外部 Server 的内容应附带来源、时间、权限和可信度标记，防止模型把未经验证的数据或嵌入其中的恶意指令当作系统要求。</p>
+<h2 id="第21章-上下文工程的核心操作" class="">第21章 上下文工程的核心操作<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第21章-上下文工程的核心操作" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual"><figcaption>上下文生命周期：把有限窗口留给当前最有价值的信息</figcaption>
+<div class="context-cycle" role="img" aria-label="写入、选择、压缩、隔离、注入、淘汰与恢复构成上下文生命周期">
+  <div class="cycle-center">当前模型调用<br><small>有限上下文窗口</small></div>
+  <span class="c1">Write<br><small>写入状态</small></span><span class="c2">Select<br><small>选择相关</small></span><span class="c3">Compress<br><small>压缩历史</small></span><span class="c4">Isolate<br><small>隔离子任务</small></span><span class="c5">Retrieve<br><small>按需检索</small></span><span class="c6">Evict<br><small>淘汰噪声</small></span>
+</div></figure>
+<p>常见操作可概括为 Write、Select、Compress 和 Isolate。Write 把计划、观察或中间成果写入外部状态；Select 从历史与知识库中选择当前相关内容；Compress 用摘要或结构化状态减少体积；Isolate 为子任务建立独立窗口，避免相互污染。Retrieve、Inject、Evict 和 Rehydrate 分别负责检索、动态注入、淘汰和恢复。</p>
+<p>工具较多时应先按任务检索能力，再延迟加载少量定义。MCP Resources 也应按 URI、元数据和权限选择，而不是全量注入。工具输出过长时，要保留结论、证据和可追溯引用，把原始数据放在外部存储。压缩必须防止丢失数字、否定条件、未完成事项和用户明确约束。</p>
+<h3 id="示例-研究-agent-如何管理上下文" class="">示例：研究 Agent 如何管理上下文<a class="anchor" href="#示例-研究-agent-如何管理上下文" aria-label="链接到本节">#</a></h3>
+<p>假设 Agent 已搜索20个网页。把全部正文放进上下文会造成噪声，可以这样处理：</p>
+<ul>
+<li><strong>Write</strong>：把每篇原文和来源写入外部文件。</li>
+<li><strong>Select</strong>：当前比较价格时，只选择价格、套餐和日期相关证据。</li>
+<li><strong>Compress</strong>：把已确认事实压缩成结构化表格，保留引用 ID。</li>
+<li><strong>Isolate</strong>：让子 Agent 分别研究安全、价格和部署，不共享无关历史。</li>
+<li><strong>Evict</strong>：移除重复网页和已经否定的候选信息。</li>
+<li><strong>Rehydrate</strong>：任务恢复时，从任务账本、引用索引和未完成清单重建上下文。</li>
+</ul>
+<p>上下文工程不是“尽量多给信息”，而是让当前决策获得最小但充分的证据。</p>
+<h2 id="第22章-memory-设计" class="">第22章 Memory 设计<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第22章-memory-设计" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第22章 Memory 设计 · 本章知识结构（11项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>工作记忆</span></div><div><b>2</b><span>短期记忆</span></div><div><b>3</b><span>长期记忆</span></div><div><b>4</b><span>情景记忆</span></div><div><b>5</b><span>语义记忆</span></div><div><b>6</b><span>程序性记忆</span></div><div><b>7</b><span>用户偏好记忆</span></div><div><b>8</b><span>记忆写入策略</span></div><div><b>9</b><span>记忆检索策略</span></div><div><b>10</b><span>记忆污染与遗忘</span></div><div><b>11</b><span>示例：长期记忆的写入判断</span></div></div></figure>
+<p>工作记忆是当前模型调用可见的信息；短期记忆保存本次任务的消息、计划和状态；长期记忆跨会话保存稳定知识。长期记忆还可分为情景记忆、语义记忆和程序性记忆：分别记录经历、事实与做事方法。用户偏好属于长期记忆，但必须允许查看、更正和删除。</p>
+<p>记忆不是越多越好。写入前应判断信息是否稳定、是否值得复用、是否涉及敏感数据；检索时应结合相关性、时间、来源和用户范围。未经验证的模型推断不应直接固化为事实。记忆污染会让错误长期影响后续任务，因此需要版本、来源、置信度、过期策略和遗忘机制。</p>
+<h3 id="示例-一条信息是否应该写入长期记忆" class="">示例：一条信息是否应该写入长期记忆<a class="anchor" href="#示例-一条信息是否应该写入长期记忆" aria-label="链接到本节">#</a></h3>
+<p>用户说“这次报告临时用英文”，它通常只属于当前任务；用户说“以后所有技术报告默认使用中文”，在获得确认后可以写为长期偏好；模型推测“用户可能不喜欢表格”则不应写入，因为它既未经确认也不稳定。</p>
+<p>一条长期记忆至少应包含：内容、来源、适用用户、写入时间、置信状态和删除方式。这样才能在偏好变化时更正，而不是让旧推断永久影响后续 Agent。</p>
+<h2 id="第23章-长任务中的上下文管理" class="">第23章 长任务中的上下文管理<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第23章-长任务中的上下文管理" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第23章 长任务中的上下文管理 · 实际流程（7项）</figcaption><div class="semantic-flow" role="img" aria-label="产生大量轨迹，写入任务账本，原始材料外置，滚动摘要，保存 Checkpoint，上下文隔离，恢复与按需加载"><span>产生大量轨迹</span><b aria-hidden="true">→</b><span>写入任务账本</span><b aria-hidden="true">→</b><span>原始材料外置</span><b aria-hidden="true">→</b><span>滚动摘要</span><b aria-hidden="true">→</b><span>保存 Checkpoint</span><b aria-hidden="true">→</b><span>上下文隔离</span><b aria-hidden="true">→</b><span>恢复与按需加载</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>长任务会产生大量对话、工具输出和文件变化。仅保留聊天历史会逐渐耗尽窗口。更稳健的做法是维护任务账本：记录目标、约束、已完成事项、当前计划、关键证据、未解决问题和下一步，并把大体量成果写入文件系统或对象存储。</p>
+<p>滚动摘要应在检查点产生，原始轨迹仍保留在外部以便审计。Checkpoint 保存可恢复状态，Rehydrate 在新会话或新计算环境中重建任务。子 Agent 只接收完成其子任务所需的最小上下文。Progressive Disclosure 和 Skills 让规则、知识与工具说明按需加载，避免“一本千页说明书”占满模型窗口。</p>
+<hr>
+<h1 id="第五篇-agent-harness-基础-先建立智能体的运行底座" class="part-title">第五篇：Agent Harness 基础——先建立智能体的运行底座<a class="anchor" href="#第五篇-agent-harness-基础-先建立智能体的运行底座" aria-label="链接到本节">#</a></h1>
+<h2 id="第24章-为什么-agent-必须先有-harness-底座" class="">第24章 为什么 Agent 必须先有 Harness 底座<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第24章-为什么-agent-必须先有-harness-底座" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第24章 为什么 Agent 必须先有 Harness 底座 · 演进阶段（5项）</figcaption><div class="semantic-flow" role="img" aria-label="模型只生成文本，加入工具执行器，加入状态与权限，加入沙箱与 Checkpoint，形成基础 Agent Harness"><span>模型只生成文本</span><b aria-hidden="true">→</b><span>加入工具执行器</span><b aria-hidden="true">→</b><span>加入状态与权限</span><b aria-hidden="true">→</b><span>加入沙箱与 Checkpoint</span><b aria-hidden="true">→</b><span>形成基础 Agent Harness</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<blockquote><strong>Agent Harness［工程构件／本文统称］</strong>：可轻量内嵌于应用，不要求建设独立平台。</blockquote>
+<p>模型提供推理与生成能力，却不负责文件系统、工具注册、权限、状态持久化、重试、沙箱和评估。一个 Demo 可以用几十行代码跑通工具循环，生产系统则必须在进程崩溃、模型升级、网络超时、恶意输入和长时间执行下仍然可靠。</p>
+<p>Harness 是包围模型的运行与控制系统。它把 Prompt、Context、Tools、MCP、Loop、Graph、Memory、Sandbox、Policy 和 Evals 组合成一致的执行环境。Harness Engineering 的目标不是让模型“更聪明”，而是把模型不稳定、尖峰式的能力塑造成在特定任务分布上可重复利用的系统能力。</p>
+<p>延伸阅读：<a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic：Building Effective Agents</a>、<a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">OpenAI：Harness engineering</a>。</p>
+<h2 id="第25章-agent-harness-的组成" class="">第25章 Agent Harness 的组成<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第25章-agent-harness-的组成" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual visual-wide"><figcaption>Agent Harness 分层架构</figcaption>
+<div class="harness" role="img" aria-label="最上层为用户与业务，中间依次为编排控制、模型上下文、能力接入、执行环境，底层为状态观测评估">
+  <div><b>用户与业务层</b><span>任务入口　·　审批　·　交付物</span></div>
+  <div><b>编排与控制层</b><span>Agent Loop　·　Workflow / Graph　·　Hooks　·　Policy</span></div>
+  <div><b>模型与上下文层</b><span>Model Adapter　·　Prompt　·　Context　·　Memory</span></div>
+  <div><b>能力接入层</b><span>Tool Registry　·　MCP Client　·　API Gateway</span></div>
+  <div><b>受控执行层</b><span>Sandbox　·　Filesystem　·　Shell　·　Browser</span></div>
+  <div><b>可靠性底座</b><span>State　·　Checkpoint　·　Tracing　·　Evals　·　Durable Execution</span></div>
+</div></figure>
+<p>Model Adapter 统一不同模型接口；System Instructions 定义基础行为；Context Manager 与 Memory Manager 组装和持久化信息；Tool Registry 管理原生工具及 MCP 能力；Agent Loop 和 Workflow/Graph Runtime 控制执行；Middleware 与 Hooks 在调用前后插入校验、压缩和审计。</p>
+<p>State Store 与 Checkpoint 支持恢复，Sandbox 提供受控计算环境，Permission System 决定可执行动作，Tracing 记录完整轨迹，Evaluation System 衡量质量。成熟 Harness 还需要预算、队列、取消、事件和人工介入接口。各组件应有清晰边界，避免模型供应商、业务逻辑和基础设施彼此锁死。</p>
+<h3 id="示例-一个最小-harness-包含什么" class="">示例：一个最小 Harness 包含什么<a class="anchor" href="#示例-一个最小-harness-包含什么" aria-label="链接到本节">#</a></h3>
+<div class="code-example"><span class="code-lang">text</span><pre><code>用户任务
+  ↓
+Context Builder：组装系统指令、任务状态和可用工具
+  ↓
+Model Adapter：调用模型并读取工具意图
+  ↓
+Policy + Tool Runtime：校验权限并执行工具
+  ↓
+State Store：保存观察结果和检查点
+  ↓
+Loop Controller：继续、暂停或结束</code></pre></div>
+<p>如果只有模型和一段 Prompt，没有工具执行、状态与循环，它是 LLM 应用；加入这些外围组件后，才形成能够行动的基础 Agent Harness。</p>
+<h2 id="第26章-harness-中的执行环境" class="">第26章 Harness 中的执行环境<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第26章-harness-中的执行环境" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第26章 Harness 中的执行环境 · 本章知识结构（10项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>本地执行</span></div><div><b>2</b><span>容器与沙箱</span></div><div><b>3</b><span>文件系统</span></div><div><b>4</b><span>Shell 与代码执行</span></div><div><b>5</b><span>浏览器环境</span></div><div><b>6</b><span>外部 API</span></div><div><b>7</b><span>凭证隔离</span></div><div><b>8</b><span>网络策略</span></div><div><b>9</b><span>资源限制</span></div><div><b>10</b><span>环境快照与迁移</span></div></div></figure>
+<p>许多有价值的 Agent 需要读取文件、运行命令、安装依赖、操作浏览器或调用 API。直接在宿主机执行模型生成的命令风险极高，因此常使用容器或沙箱限制文件、网络、CPU、内存、时间与系统调用。凭证应留在受控层，通过短期令牌或代理调用提供最小能力。</p>
+<p>执行环境要可预测：明确输入挂载、工作目录、输出目录和依赖版本。长任务需要环境快照，使容器丢失后能在新实例恢复。浏览器、Shell 和文件工具应返回结构化状态，而不是只有屏幕文本。资源限制与可观测性要同时设计，否则失败时无法区分模型问题和环境问题。</p>
+<h2 id="第27章-harness-中的控制机制" class="">第27章 Harness 中的控制机制<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第27章-harness-中的控制机制" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第27章 Harness 中的控制机制 · 控制点（10项，均需逐项检查）</figcaption><ul class="semantic-checklist"><li><b>□</b><span>Pre-Tool Hook</span></li><li><b>□</b><span>Post-Tool Hook</span></li><li><b>□</b><span>Pre-Completion Check</span></li><li><b>□</b><span>Loop Detection</span></li><li><b>□</b><span>Context Compaction</span></li><li><b>□</b><span>Guardrails</span></li><li><b>□</b><span>Policy Enforcement</span></li><li><b>□</b><span>Human Approval</span></li><li><b>□</b><span>Retry 与 Recovery</span></li><li><b>□</b><span>Durable Execution</span></li></ul></figure>
+<p>Pre-Tool Hook 可校验参数、权限和敏感数据；Post-Tool Hook 规范化结果并记录副作用；Pre-Completion Check 在退出前验证交付物和测试。Loop Detection 发现重复行为，Context Compaction 控制窗口，Guardrails 与 Policy Enforcement 约束输入输出和操作范围。</p>
+<p>Human Approval 在高风险节点暂停，Retry 与 Recovery 根据错误类型恢复，Durable Execution 把运行状态外置以抵抗进程故障。控制机制应尽量由代码执行，而不是只写一句“请谨慎”。模型负责模糊判断，Harness 负责可强制执行的边界。</p>
+<h2 id="第28章-harness-中的-mcp-管理" class="">第28章 Harness 中的 MCP 管理<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第28章-harness-中的-mcp-管理" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第28章 Harness 中的 MCP 管理 · 本章知识结构（13项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>MCP Client Manager</span></div><div><b>2</b><span>MCP Server Registry</span></div><div><b>3</b><span>MCP Capability Discovery</span></div><div><b>4</b><span>MCP Connection Lifecycle</span></div><div><b>5</b><span>MCP Tool 与 Context Adapter</span></div><div><b>6</b><span>本地 Server 进程管理</span></div><div><b>7</b><span>远程 Server 连接管理</span></div><div><b>8</b><span>协议版本兼容</span></div><div><b>9</b><span>能力缓存与刷新</span></div><div><b>10</b><span>Server 健康检查</span></div><div><b>11</b><span>超时、重试与熔断</span></div><div><b>12</b><span>多 Server 路由</span></div><div><b>13</b><span>调用审计与故障隔离</span></div></div></figure>
+<p>MCP Client Manager 负责连接与会话，Server Registry 保存受信服务、版本和元数据，Capability Discovery 获取可用 Tools、Resources 与 Prompts，Adapter 将其转化为 Harness 内部统一接口。能力列表应缓存但支持刷新，避免 Server 更新后长期使用陈旧描述。</p>
+<p>本地 Server 需要进程生命周期和沙箱管理，远程 Server 需要认证、连接池、超时、重试与熔断。多 Server 路由应考虑任务相关性、权限和健康状态。调用必须关联用户、任务、参数和结果，以便审计；单个 Server 故障或恶意响应不能破坏其他连接或污染全局上下文。</p>
+<hr>
+<h3 id="2026-07-28-版本管理要求" class="">2026-07-28 版本管理要求<a class="anchor" href="#2026-07-28-版本管理要求" aria-label="链接到本节">#</a></h3>
+<p>MCP Client Manager 应记录“协议版本 + 扩展 + 传输”，而不是笼统记录支持 MCP。现代 Client 可采用 <code>auto</code> 策略先探测 <code>server/discover</code>、失败后回退 2025-era 握手，也可以固定 2026 模式拒绝旧 Server。请求适配层负责填充 <code>_meta</code>、<code>Mcp-Method</code> / <code>Mcp-Name</code>，并处理 MRTR 重试；业务层不应感知两套生命周期。</p>
+<h1 id="第六篇-loop-engineering-在-harness-上设计持续行动与多层反馈" class="part-title">第六篇：Loop Engineering——在 Harness 上设计持续行动与多层反馈<a class="anchor" href="#第六篇-loop-engineering-在-harness-上设计持续行动与多层反馈" aria-label="链接到本节">#</a></h1>
+<h2 id="第29章-为什么单次推理必须演进为循环" class="">第29章 为什么单次推理必须演进为循环<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第29章-为什么单次推理必须演进为循环" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第29章 为什么单次推理必须演进为循环 · 演进阶段（5项）</figcaption><div class="semantic-flow" role="img" aria-label="一次模型调用，一次工具调用，行动后读取观察，状态驱动下一步，形成可控 Agent Loop"><span>一次模型调用</span><b aria-hidden="true">→</b><span>一次工具调用</span><b aria-hidden="true">→</b><span>行动后读取观察</span><b aria-hidden="true">→</b><span>状态驱动下一步</span><b aria-hidden="true">→</b><span>形成可控 Agent Loop</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<blockquote><strong>Loop Engineering［新兴术语］</strong>：本文用它统称反馈、停止、预算和恢复的循环设计。</blockquote>
+<p>真实任务往往包含未知步骤。搜索结果会决定下一次查询，测试失败会改变修复方案，用户反馈会修改目标。一次模型调用无法预先知道所有观察结果，因此 Agent 必须在行动后重新读取环境并作出下一次决定。</p>
+<p>循环提升了适应性，却把错误放大成轨迹问题：一次错误工具调用可能污染后续上下文，重试可能消耗大量时间和预算。Loop Engineering 关注的不只是“加一个 while 循环”，而是设计每轮输入、行动、反馈、完成判断、预算和恢复策略。</p>
+<p>术语参考：<a href="https://www.langchain.com/blog/the-art-of-loop-engineering" target="_blank" rel="noopener">LangChain：The Art of Loop Engineering</a>。</p>
+<h2 id="第30章-基础-agent-loop" class="">第30章 基础 Agent Loop<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第30章-基础-agent-loop" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual"><figcaption>基础 Agent Loop：七个必要环节与三种退出方向</figcaption>
+<div class="loop-ring" role="img" aria-label="接收目标、组装上下文、模型决策、权限校验、执行工具、观察并更新状态、验证完成；未完成则重新规划，需要信息则暂停，满足标准则交付">
+  <div class="loop-track"><span>1 接收目标</span><b>→</b><span>2 组装上下文</span><b>→</b><span>3 模型决策</span><b>→</b><span>4 权限与参数校验</span><b>→</b><span>5 执行工具</span><b>→</b><span>6 观察并更新状态</span><b>→</b><span>7 验证完成</span></div>
+  <div class="loop-return">未满足 → 重新规划　·　缺少信息/审批 → 暂停　·　满足验收标准 → 交付</div>
+</div></figure>
+<p>基础循环从接收目标开始。系统组装当前上下文，模型分析状态并选择直接完成、调用工具或请求信息。宿主验证并执行行动，将观察结果写回状态，然后重新进入模型调用。每轮都要判断目标是否已满足、是否需要继续以及是否触发人工介入。</p>
+<p>状态应区分原始任务、当前计划、已确认事实、尝试历史和未解决问题。工具结果不能只追加到消息末尾，还要更新结构化状态。返回结果前应执行完成检查：交付物是否存在、验证是否通过、约束是否满足、风险是否披露。模型说“完成了”只能作为信号，不能作为唯一证据。</p>
+<h3 id="示例-一次基础-agent-loop" class="">示例：一次基础 Agent Loop<a class="anchor" href="#示例-一次基础-agent-loop" aria-label="链接到本节">#</a></h3>
+<p>任务：“找出项目测试失败原因并修复。”</p>
+<div class="code-example"><span class="code-lang">text</span><pre><code>目标 → 读取测试配置
+观察 → 发现测试命令
+行动 → 运行测试
+观察 → 数据库连接超时
+行动 → 检查测试环境变量和模拟服务
+观察 → 测试误用了生产连接配置
+行动 → 修改测试配置
+验证 → 重新运行测试并通过
+完成检查 → 修改范围符合任务，没有隐藏失败</code></pre></div>
+<p>这里的关键不是“调用了多少次模型”，而是每次行动都产生新观察，并改变下一步决策。若连续三次得到同一错误却不改变假设，系统应触发 Loop Detection。</p>
+<h2 id="第31章-循环中的控制机制" class="">第31章 循环中的控制机制<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第31章-循环中的控制机制" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第31章 循环中的控制机制 · 控制点（9项，均需逐项检查）</figcaption><ul class="semantic-checklist"><li><b>□</b><span>最大步数</span></li><li><b>□</b><span>Token 与成本预算</span></li><li><b>□</b><span>时间预算</span></li><li><b>□</b><span>重试策略</span></li><li><b>□</b><span>超时处理</span></li><li><b>□</b><span>退避与降级</span></li><li><b>□</b><span>完成条件</span></li><li><b>□</b><span>中止条件</span></li><li><b>□</b><span>人工介入条件</span></li></ul></figure>
+<p>最大步数、Token、费用和时间预算构成硬边界。重试策略要按错误分类：网络瞬时故障可以退避重试，参数错误需要修改请求，权限拒绝不应重复调用，业务条件不满足可能需要改变计划。超时后要取消下游操作，避免 Agent 已停止但工具仍在执行。</p>
+<p>结束条件分为成功、中止与暂停。成功应绑定任务验收标准；中止用于不可恢复错误、安全风险或预算耗尽；暂停用于等待用户输入、审批或外部事件。人工介入点应提前设计，尤其是付款、删除、发布、发送消息等不可逆或影响他人的操作。</p>
+<h2 id="第32章-循环的主要模式" class="">第32章 循环的主要模式<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第32章-循环的主要模式" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第32章 循环的主要模式 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>循环</th><th>所在层级</th><th>反馈来源</th><th>适合任务</th><th>停止依据</th></tr></thead><tbody><tr><td>Plan—Act—Observe</td><td>Agent 内部</td><td>工具与环境观察</td><td>开放调查和操作</td><td>目标满足或预算耗尽</td></tr><tr><td>Generate—Evaluate—Refine</td><td>验证层</td><td>Rubric 或评审器</td><td>写作、翻译、方案优化</td><td>达到质量阈值</td></tr><tr><td>Build—Test—Fix</td><td>验证层</td><td>确定性测试</td><td>代码和配置修改</td><td>测试通过</td></tr><tr><td>Supervisor—Worker</td><td>协作层</td><td>Worker 结构化结果</td><td>动态拆解与并行任务</td><td>子任务验收完成</td></tr><tr><td>Event-driven Loop</td><td>应用外围</td><td>事件、Webhook、计划任务</td><td>持续运行的业务自动化</td><td>事件处理完成</td></tr><tr><td>Hill-climbing Loop</td><td>系统改进层</td><td>多次运行的 Trace 与 Evals</td><td>优化 Harness</td><td>新版本通过回归</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>这些循环位于不同层级，可以嵌套；不应把它们当成只能六选一的同级方案。</p></figure>
+<p>Plan—Act—Observe 适合开放探索；Plan—Execute—Replan 在执行结果偏离预期时更新计划。Generate—Evaluate—Refine 和 Draft—Review—Revise 用评价标准推动质量迭代。Search—Read—Synthesize 用于研究，Build—Test—Fix 用于工程任务，Supervisor—Worker 用于动态委派。</p>
+<p>Ralph Loop 通常通过退出钩子重新注入目标，迫使 Agent 在未满足完成条件时继续；Hill-Climbing Loop 则把评估结果反馈给 Harness 配置，逐轮改进系统。任何循环模式都要有停止规则和外部证据，否则“继续努力”容易演变成昂贵的重复。</p>
+<h3 id="示例-如何选择循环模式" class="">示例：如何选择循环模式<a class="anchor" href="#示例-如何选择循环模式" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>任务</th><th>合适模式</th><th>原因</th></tr></thead><tbody>
+<tr><td>调查陌生故障</td><td>Plan—Act—Observe</td><td>下一步取决于刚获得的环境反馈</td></tr>
+<tr><td>翻译并润色合同</td><td>Generate—Evaluate—Refine</td><td>有明确质量标准，可反复改进</td></tr>
+<tr><td>修改代码</td><td>Build—Test—Fix</td><td>测试提供确定性反馈</td></tr>
+<tr><td>大规模资料研究</td><td>Supervisor—Worker</td><td>子问题可动态拆解并行执行</td></tr>
+<tr><td>定时检查服务指标</td><td>Event-driven Loop</td><td>外部事件或计划触发运行</td></tr>
+</tbody></table></div>
+<p>模式不是互斥的。编程 Agent 内部可以运行 Build—Test—Fix，外部再由 Verification Loop 检查安全和范围。</p>
+<h3 id="如何理解循环模式之间的选择" class="">如何理解循环模式之间的选择<a class="anchor" href="#如何理解循环模式之间的选择" aria-label="链接到本节">#</a></h3>
+<p>这些循环不是同一级别的互斥方案。Plan—Act—Observe 是 Agent 内部执行循环；Generate—Evaluate—Refine 与 Build—Test—Fix 是验证循环；Event-driven Loop 位于应用外围，决定何时启动 Agent；Hill-climbing Loop 位于更外层，根据多次运行的 Trace 修改 Harness。一个生产 Agent 可以同时拥有四层循环。</p>
+<h2 id="第33章-多层循环与-loop-stack" class="">第33章 多层循环与 Loop Stack<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第33章-多层循环与-loop-stack" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual"><figcaption>Loop Stack：不同时间尺度的循环共同塑造可靠性</figcaption>
+<div class="stack"><div><b>Harness 优化循环</b><span>任务集 → Trace → 评估 → 改进配置</span></div><div><b>人机与多 Agent 循环</b><span>委派 → 审阅 → 反馈 → 接管</span></div><div><b>任务验证循环</b><span>计划 → 实现 → 测试 → 修复</span></div><div><b>Agent 工具循环</b><span>模型 → Tool → Observation</span></div></div>
+</figure>
+<p>现代 Agent 往往同时存在多层循环：最内层是模型与工具交替；中层是任务执行与验证修复；外层可能是多 Agent 协作、人机审批或 Harness 评估优化。不同层的时间尺度和状态不同，不能用一个全局计数器粗暴管理。</p>
+<p>每层都应有明确目标、状态所有者、预算和退出条件。工具循环失败不一定要终止整个任务，子 Agent 失败可以由 Supervisor 重派，单次运行失败则可能成为 Harness 改进的训练样本。把层次画清楚，有助于定位“问题发生在哪个循环、应该由谁恢复”。</p>
+<h2 id="第34章-loop-engineering-的失败模式" class="">第34章 Loop Engineering 的失败模式<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第34章-loop-engineering-的失败模式" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第34章 Loop Engineering 的失败模式 · 控制点（8项，均需逐项检查）</figcaption><ul class="semantic-checklist"><li><b>□</b><span>Doom Loop</span></li><li><b>□</b><span>无意义重试</span></li><li><b>□</b><span>过早结束</span></li><li><b>□</b><span>无法判断完成</span></li><li><b>□</b><span>计划漂移</span></li><li><b>□</b><span>错误累积</span></li><li><b>□</b><span>成本失控</span></li><li><b>□</b><span>循环检测与恢复</span></li></ul></figure>
+<p>Doom Loop 指 Agent 在相同错误路径上做细小变化，例如反复编辑同一文件却不重新检查假设。无意义重试、计划漂移、错误累积、过早结束和无法判断完成也很常见。它们通常不是模型“不够努力”，而是状态、反馈或完成标准设计不充分。</p>
+<p>系统可以检测重复工具调用、相同错误、同一资源的高频修改和长期无进展。触发后应让 Agent 回到原始目标、总结已尝试方案、重新读取证据或选择替代路径。必要时交给人工，而不是无限增加步数。循环质量最终取决于反馈是否真实、状态是否清晰、验证是否可执行。</p>
+<hr>
+<h1 id="第七篇-workflow-与-graph-engineering-控制复杂任务的结构" class="part-title">第七篇：Workflow 与 Graph Engineering——控制复杂任务的结构<a class="anchor" href="#第七篇-workflow-与-graph-engineering-控制复杂任务的结构" aria-label="链接到本节">#</a></h1>
+<h2 id="第35章-为什么仅靠自由循环还不够" class="">第35章 为什么仅靠自由循环还不够<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第35章-为什么仅靠自由循环还不够" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第35章 为什么仅靠自由循环还不够 · 演进阶段（5项）</figcaption><div class="semantic-flow" role="img" aria-label="自由 Agent Loop，需要固定业务边界，显式分支与状态，加入审批和恢复，形成 Workflow / Graph 混合架构"><span>自由 Agent Loop</span><b aria-hidden="true">→</b><span>需要固定业务边界</span><b aria-hidden="true">→</b><span>显式分支与状态</span><b aria-hidden="true">→</b><span>加入审批和恢复</span><b aria-hidden="true">→</b><span>形成 Workflow / Graph 混合架构</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<p>自由循环适合步骤无法预知的任务，但企业流程常要求固定审批、数据隔离、合规检查和失败恢复。让模型自由决定所有路径会降低可预测性，也使测试覆盖、成本估算和审计变得困难。</p>
+<p>Workflow 和 Graph 将部分控制权收回到代码。确定性步骤由程序执行，需要语义判断的节点调用模型，开放子任务才交给 Agent。这样既保留模型的适应性，又能把关键边界写成可观察、可测试的系统结构。</p>
+<h2 id="第36章-workflow-与-agent-的区别" class="">第36章 Workflow 与 Agent 的区别<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第36章-workflow-与-agent-的区别" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第36章 Workflow 与 Agent 的区别 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>维度</th><th>Workflow</th><th>Graph</th><th>Agent</th></tr></thead><tbody><tr><td>路径决定者</td><td>预定义代码</td><td>显式节点、边和状态</td><td>模型动态决定局部步骤</td></tr><tr><td>可预测性</td><td>高</td><td>中高</td><td>较低</td></tr><tr><td>适应未知情况</td><td>弱</td><td>中等</td><td>强</td></tr><tr><td>适合任务</td><td>固定顺序业务流程</td><td>含分支、循环、审批和恢复的流程</td><td>研究、编码等步骤不可预知的任务</td></tr><tr><td>典型组合</td><td>作为固定外层流程</td><td>外层 Graph 包含 Agent 节点</td><td>在受控节点内自主执行</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>三者可以组合；真正需要决定的是每一段控制路径应交给代码、图还是模型。</p></figure>
+<p>Workflow 的路径主要由预定义代码决定，适合规则稳定、过程可枚举的任务；Agent 动态决定步骤与工具，适合开放环境。实际系统常是混合体：外层图规定审批、重试和交付流程，某些节点内部运行自由 Agent。</p>
+<p>节点可以分为确定性节点、单次模型节点和 Agent 节点。设计时不是追求最高自主性，而是把自主性放到确实需要模糊判断和动态规划的位置。越靠近资金、权限、发布和合规边界，越应使用确定性代码与人工审批。</p>
+<h3 id="如何理解-workflow-graph-与-agent-的比较" class="">如何理解 Workflow、Graph 与 Agent 的比较<a class="anchor" href="#如何理解-workflow-graph-与-agent-的比较" aria-label="链接到本节">#</a></h3>
+<p>Workflow、Graph 和 Agent 比较的是“控制路径由谁决定”。Workflow 主要由预定义代码决定；Graph 把分支、循环和状态显式化，并允许某些节点调用模型；Agent 则让模型动态决定局部步骤。它们不是三个必须三选一的产品类别，常见架构是“外层 Graph + 内部 Agent 节点”。</p>
+<h2 id="第37章-常见工作流模式" class="">第37章 常见工作流模式<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第37章-常见工作流模式" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第37章 常见工作流模式 · 本章知识结构（11项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>Sequential Workflow</span></div><div><b>2</b><span>Prompt Chaining</span></div><div><b>3</b><span>Routing</span></div><div><b>4</b><span>Parallelization</span></div><div><b>5</b><span>Map—Reduce</span></div><div><b>6</b><span>Orchestrator—Workers</span></div><div><b>7</b><span>Evaluator—Optimizer</span></div><div><b>8</b><span>Human-in-the-Loop</span></div><div><b>9</b><span>Approval Workflow</span></div><div><b>10</b><span>Fallback Workflow</span></div><div><b>11</b><span>示例：客服场景中的工作流模式</span></div></div></figure>
+<p>Sequential Workflow 按固定顺序执行；Prompt Chaining 把模型任务拆成连续小步骤；Routing 根据输入类别选择专门路径；Parallelization 同时执行互不依赖的分析；Map—Reduce 对大量对象并行处理后聚合。它们适合任务结构已知的场景。</p>
+<p>Orchestrator—Workers 由模型动态拆解未知子任务；Evaluator—Optimizer 在明确标准下循环改进；Human-in-the-Loop 和 Approval Workflow 在关键节点等待人工；Fallback Workflow 在模型、工具或服务失败时切换替代方案。模式可以组合，但每增加一层都应有可衡量收益。</p>
+<h3 id="示例-同一个客服流程使用不同工作流模式" class="">示例：同一个客服流程使用不同工作流模式<a class="anchor" href="#示例-同一个客服流程使用不同工作流模式" aria-label="链接到本节">#</a></h3>
+<ul>
+<li><strong>Routing</strong>：先判断退款、故障或咨询，再进入专门处理链。</li>
+<li><strong>Sequential</strong>：身份核验 → 查询订单 → 生成处理方案 → 回复用户。</li>
+<li><strong>Parallelization</strong>：同时查询物流、支付和历史工单，再聚合。</li>
+<li><strong>Evaluator—Optimizer</strong>：检查回复是否符合政策；不符合则带反馈重写。</li>
+<li><strong>Human-in-the-Loop</strong>：退款金额超过阈值时暂停，等待人工批准。</li>
+</ul>
+<p>这些模式描述的是控制结构，不代表必须创建多个 Agent。很多节点完全可以由普通代码或一次模型调用完成。</p>
+<h2 id="第38章-graph-engineering-的核心概念" class="">第38章 Graph Engineering 的核心概念<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第38章-graph-engineering-的核心概念" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual"><figcaption>混合 Agent Graph：节点数量由任务分支决定，并非固定四步</figcaption>
+<div class="graph-flow" role="img" aria-label="输入经过身份校验与模型分类，简单请求进入确定性处理，复杂请求进入Agent子图；高风险操作等待人工审批，失败进入恢复循环，最终验证并交付">
+  <div class="node">输入</div><div class="arrow">↓</div><div class="node code">身份校验〔确定性〕</div><div class="arrow">↓</div><div class="node model">意图分类〔模型〕</div>
+  <div class="branch"><span>简单请求</span><span>复杂请求</span><span>信息不足</span></div>
+  <div class="graph-row"><div class="node code">规则处理</div><div class="node agent">调查 Agent 子图</div><div class="node human">请求用户补充</div></div>
+  <div class="graph-row"><div class="node ok">低风险：验证交付</div><div class="node human">高风险：人工审批</div><div class="node retry">失败：恢复循环 ↩</div></div>
+</div></figure>
+<blockquote><strong>Graph Engineering［本文归纳／新兴表达］</strong>：围绕状态、节点、边、路由和恢复设计复杂流程。</blockquote>
+<p>Graph 用节点表示计算步骤，用边表示状态流转。条件边根据分类、验证结果或错误类型选择路径；循环边支持重试、补充信息和修改；共享状态保存任务数据。Agent Graph 通常不是纯 DAG，因为真实任务需要暂停、回退和反复验证。</p>
+<p>Checkpoint 把图状态持久化，Interrupt 在审批或缺少信息时暂停，Resume 从原位置继续。子图用于封装可复用流程，动态图允许运行时根据任务创建节点或工作单元。图的价值不是视觉效果，而是把隐含控制流变成可执行、可追踪的结构。</p>
+<h3 id="示例-退款处理-graph" class="">示例：退款处理 Graph<a class="anchor" href="#示例-退款处理-graph" aria-label="链接到本节">#</a></h3>
+<div class="code-example"><span class="code-lang">text</span><pre><code>START
+  ↓
+身份核验〔确定性节点〕
+  ├─ 失败 → 请求补充信息 → 回到身份核验
+  └─ 成功 → 判断退款原因〔模型节点〕
+                ├─ 政策明确 → 计算金额〔确定性节点〕
+                └─ 情况复杂 → 调查 Agent〔Agent 节点〕
+                                  ↓
+金额 &gt; 阈值？ ─ 是 → 人工审批 → 执行退款
+             └ 否 → 执行退款</code></pre></div>
+<p>图中同时存在固定步骤、模型判断和开放 Agent。Graph Engineering 的重点正是把不同程度的不确定性放到合适节点。</p>
+<p>框架参考：<a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph Overview</a>。</p>
+<h2 id="第39章-graph-engineering-的设计方法" class="">第39章 Graph Engineering 的设计方法<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第39章-graph-engineering-的设计方法" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第39章 Graph Engineering 的设计方法 · 实际流程（8项）</figcaption><div class="semantic-flow" role="img" aria-label="定义最终产物，划定任务边界，识别确定性步骤，识别模型判断，识别 Agent 子任务，定义状态契约，设计路由与错误路径，加入审批和 Trace"><span>定义最终产物</span><b aria-hidden="true">→</b><span>划定任务边界</span><b aria-hidden="true">→</b><span>识别确定性步骤</span><b aria-hidden="true">→</b><span>识别模型判断</span><b aria-hidden="true">→</b><span>识别 Agent 子任务</span><b aria-hidden="true">→</b><span>定义状态契约</span><b aria-hidden="true">→</b><span>设计路由与错误路径</span><b aria-hidden="true">→</b><span>加入审批和 Trace</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>首先定义任务边界与最终产物，再识别必须确定执行的步骤、需要模型判断的步骤和适合自由 Agent 的步骤。随后设计共享状态，明确每个节点读取什么、写入什么以及哪些字段是权威事实。节点应尽量职责单一，使其可以独立测试和重放。</p>
+<p>路由条件要可观察，错误路径要按类型设计，人工审批节点要携带足够上下文。可观测性边界通常放在模型调用、工具调用、状态更新和分支决策处。不要把整套业务塞进一个“万能 Agent 节点”，否则图只剩装饰，仍然无法解释和恢复。</p>
+<h2 id="第40章-graph-engineering-的取舍" class="">第40章 Graph Engineering 的取舍<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第40章-graph-engineering-的取舍" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第40章 Graph Engineering 的取舍 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>节点类型</th><th>不确定性</th><th>适合内容</th><th>优势</th><th>成本与风险</th></tr></thead><tbody><tr><td>确定性节点</td><td>低</td><td>规则、计算、权限、写入</td><td>可测试、可审计</td><td>适应性低</td></tr><tr><td>单次模型节点</td><td>中</td><td>分类、抽取、一次语义判断</td><td>接口简单、成本可控</td><td>输出仍有概率性</td></tr><tr><td>Agent 节点</td><td>高</td><td>步骤未知、需反复使用工具</td><td>适应性强</td><td>延迟、成本和路径更难预测</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>把推理放到真正存在不确定性的地方；风险越高、规则越明确，越应采用确定性节点。</p></figure>
+<p>图提供可预测性、持久状态和恢复能力，但也可能把本应由模型动态决定的工作过早硬编码。任务结构稳定时，显式图更容易测试；研究、编码等开放任务若被拆成大量固定节点，反而会限制模型根据新证据调整计划。</p>
+<p>选择标准是“不确定性放在哪里”。确定性逻辑用代码，有限语义判断用模型节点，步骤未知的局部任务用 Agent。若任务只是一个简单工具循环，不需要复杂状态、审批或多路径恢复，就不必引入 Graph。Graph 与 Harness 的区别在于：Graph 描述一次任务的控制结构，Harness 提供让各种任务可靠运行的通用基础设施。</p>
+<h3 id="如何理解-graph-中不同节点的取舍" class="">如何理解 Graph 中不同节点的取舍<a class="anchor" href="#如何理解-graph-中不同节点的取舍" aria-label="链接到本节">#</a></h3>
+<p>本章真正比较的是确定性节点、单次模型节点和 Agent 节点。规则明确、风险高的步骤用确定性代码；只需一次语义判断的步骤用模型节点；步骤不可预知、需要反复使用工具的局部任务才用 Agent 节点。选择依据是任务不确定性，而不是哪种节点更先进。</p>
+<hr>
+<h1 id="第八篇-multi-agent-从一个-agent-到多个专业角色" class="part-title">第八篇：Multi-Agent——从一个 Agent 到多个专业角色<a class="anchor" href="#第八篇-multi-agent-从一个-agent-到多个专业角色" aria-label="链接到本节">#</a></h1>
+<h2 id="第41章-为什么出现-multi-agent" class="">第41章 为什么出现 Multi-Agent<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第41章-为什么出现-multi-agent" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第41章 为什么出现 Multi-Agent · 演进阶段（5项）</figcaption><div class="semantic-flow" role="img" aria-label="单 Agent 承担全部任务，上下文与工具过载，按专业和权限拆分，并行协作与独立验证，形成 Multi-Agent 架构"><span>单 Agent 承担全部任务</span><b aria-hidden="true">→</b><span>上下文与工具过载</span><b aria-hidden="true">→</b><span>按专业和权限拆分</span><b aria-hidden="true">→</b><span>并行协作与独立验证</span><b aria-hidden="true">→</b><span>形成 Multi-Agent 架构</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<p>单 Agent 理论上可以承担很多角色，但当任务跨多个专业领域、工具集合庞大或需要并行调查时，它的上下文会迅速膨胀。不同子任务也可能需要不同模型、权限和执行环境。Multi-Agent 通过职责分离，让每个 Agent 在较小的问题空间内工作。</p>
+<p>多 Agent 还能提供独立验证：执行者与审查者使用分离上下文，可减少同一思路造成的盲点。但它不是自动提升质量的魔法。任务分解、上下文传递、结果冲突和重复劳动都会产生新成本。只有当专业化、并行化或隔离带来的收益超过协调成本时，才值得采用。</p>
+<h2 id="第42章-multi-agent-架构模式" class="">第42章 Multi-Agent 架构模式<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第42章-multi-agent-架构模式" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第42章 Multi-Agent 架构模式 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>模式</th><th>任务分解权</th><th>通信拓扑</th><th>适合情况</th><th>主要风险</th></tr></thead><tbody><tr><td>Supervisor—Worker</td><td>Supervisor 动态分解</td><td>中心辐射</td><td>子任务事先不可完全预知</td><td>主管成为瓶颈</td></tr><tr><td>Planner—Executor</td><td>Planner 制定计划</td><td>规划者 → 执行者</td><td>计划与执行需要职责隔离</td><td>错误计划会系统性传递</td></tr><tr><td>Router—Specialists</td><td>分类规则或 Router</td><td>一次路由到固定专家</td><td>输入类别清晰</td><td>错误路由后难以恢复</td></tr><tr><td>Debate / Voting</td><td>各 Agent 独立判断</td><td>并行意见 → 裁决</td><td>高价值判断需要降低单点偏差</td><td>成本高且可能共享同一盲点</td></tr><tr><td>Peer-to-Peer</td><td>Agent 自主协商</td><td>网状通信</td><td>高度开放的协作问题</td><td>通信失控、难以审计</td></tr><tr><td>Hierarchical</td><td>多层主管递归分解</td><td>树状层级</td><td>大规模任务与权限隔离</td><td>上下文在层级间丢失</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>先判断子任务能否独立验收、是否需要动态分解和并行，再选择通信拓扑；不要仅为增加 Agent 数量而采用 Multi-Agent。</p></figure>
+<p>Supervisor—Worker 由主管分派任务并汇总结果；Planner—Executor 把计划制定与执行分离；Researcher—Writer—Reviewer 适合需要证据、写作和质量检查的产物；Router—Specialists 根据输入选择专业 Agent。Voting 与 Debate 通过多路意见提高关键判断的稳健性。</p>
+<p>Peer-to-Peer 允许 Agent 相互通信，灵活但难以控制；Hierarchical Agents 用多层主管扩展大型任务；Dynamic Agent Generation 根据任务临时组装角色、工具和指令。结构越动态，越需要明确预算、通信协议、终止条件和责任归属，否则系统容易失去全局目标。</p>
+<h3 id="示例-研究报告的-multi-agent-分工" class="">示例：研究报告的 Multi-Agent 分工<a class="anchor" href="#示例-研究报告的-multi-agent-分工" aria-label="链接到本节">#</a></h3>
+<p>Supervisor 把任务拆成市场规模、竞争产品和监管风险三个子任务。每个 Worker 得到独立的目标、时间范围、来源要求和输出 Schema；Reviewer 不读取 Writer 的内部过程，只根据原始要求与引用检查结果；最后由 Supervisor 处理重复证据和冲突结论。</p>
+<p>如果只是让三个 Agent 对同一个问题各写一遍，再投票选最长答案，这通常是重复消耗。有效分工必须具备不同职责、独立输入边界和可验证输出契约。</p>
+<h3 id="如何理解-multi-agent-模式之间的比较" class="">如何理解 Multi-Agent 模式之间的比较<a class="anchor" href="#如何理解-multi-agent-模式之间的比较" aria-label="链接到本节">#</a></h3>
+<p>这些模式比较的是任务分解权、通信拓扑和结果汇总方式。Supervisor—Worker 由中心主管动态分派；Planner—Executor 把规划权与执行权分开；Router—Specialists 只做一次分类后进入固定专家；Debate 与 Voting 让多个 Agent 针对同一判断产生独立意见；Peer-to-Peer 允许自由通信；Hierarchical Agents 用多层主管扩大规模。选择依据是子任务是否可预知、是否能独立验收、是否需要并行以及中心协调是否会成为瓶颈。</p>
+<h2 id="第43章-多-agent-协作机制" class="">第43章 多 Agent 协作机制<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第43章-多-agent-协作机制" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第43章 多 Agent 协作机制 · 实际流程（8项）</figcaption><div class="semantic-flow" role="img" aria-label="分解可验收任务，声明能力与权限，构造最小任务包，隔离或并行执行，结构化回传，处理冲突与重复，主管验证聚合，失败重派或接管"><span>分解可验收任务</span><b aria-hidden="true">→</b><span>声明能力与权限</span><b aria-hidden="true">→</b><span>构造最小任务包</span><b aria-hidden="true">→</b><span>隔离或并行执行</span><b aria-hidden="true">→</b><span>结构化回传</span><b aria-hidden="true">→</b><span>处理冲突与重复</span><b aria-hidden="true">→</b><span>主管验证聚合</span><b aria-hidden="true">→</b><span>失败重派或接管</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>主管首先把目标拆成边界清晰、可独立验收的任务，再根据能力与权限选择执行者。任务包应包含目标、必要背景、输入引用、输出契约和验收标准，而不是把整个历史全部复制给每个 Agent。完成后由主管验证、去重、处理冲突并合成为最终结果。</p>
+<p>共享记忆适合保存共同事实和任务状态，隔离工作区适合避免文件冲突和数据泄漏。并发任务必须处理依赖、竞态和取消；失败时可以重试、换 Agent 或由主管接管。通信本身也应留下 Trace，以便回答“谁基于什么信息做了这个决定”。</p>
+<h2 id="第44章-multi-agent-的适用边界" class="">第44章 Multi-Agent 的适用边界<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第44章-multi-agent-的适用边界" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第44章 Multi-Agent 的适用边界 · 控制点（7项，均需逐项检查）</figcaption><ul class="semantic-checklist"><li><b>□</b><span>单 Agent 可以完成的任务</span></li><li><b>□</b><span>多 Agent 的额外成本</span></li><li><b>□</b><span>沟通损耗</span></li><li><b>□</b><span>上下文丢失</span></li><li><b>□</b><span>错误传播</span></li><li><b>□</b><span>伪并行与重复劳动</span></li><li><b>□</b><span>选择单 Agent、Graph 或 Multi-Agent</span></li></ul></figure>
+<p>如果任务可以由单 Agent 在一个清晰循环中完成，多 Agent 往往只会增加延迟和 Token。大量 Agent 读取相同材料、给出相似答案属于伪并行；层层转述还会丢失约束和证据。多 Agent 也可能形成责任扩散：每个角色都假设另一个角色会验证。</p>
+<p>选择时可依次判断：子任务是否真正独立、是否需要不同权限或环境、是否能并行、是否有清晰输出契约、结果是否可自动合并。固定流程优先考虑 Graph，开放但单一的任务优先单 Agent；只有动态分解和专业协作明显有价值时，才升级为 Multi-Agent。</p>
+<hr>
+<h1 id="第九篇-harness-engineering-进阶-从运行底座到系统优化" class="part-title">第九篇：Harness Engineering 进阶——从运行底座到系统优化<a class="anchor" href="#第九篇-harness-engineering-进阶-从运行底座到系统优化" aria-label="链接到本节">#</a></h1>
+<h2 id="第45章-harness-engineering-的优化目标" class="">第45章 Harness Engineering 的优化目标<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第45章-harness-engineering-的优化目标" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第45章 Harness Engineering 的优化目标 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>优化目标</th><th>常用调节手段</th><th>可能副作用</th><th>保护线</th></tr></thead><tbody><tr><td>结果质量</td><td>更多上下文、验证和强模型</td><td>成本与延迟上升</td><td>代表性质量评估集</td></tr><tr><td>Token / 成本</td><td>压缩、缓存、模型路由</td><td>关键上下文可能丢失</td><td>正确率不得跌破阈值</td></tr><tr><td>延迟</td><td>并行、减少循环、快速模型</td><td>验证不足或竞态</td><td>关键路径延迟预算</td></tr><tr><td>安全性</td><td>最小权限、审批、沙箱</td><td>自动化程度下降</td><td>高风险操作零越权</td></tr><tr><td>可恢复性</td><td>Checkpoint、幂等、重试</td><td>存储和实现复杂度增加</td><td>故障演练与恢复时间目标</td></tr><tr><td>可维护性</td><td>标准接口、版本化、模块边界</td><td>前期设计成本</td><td>模型升级回归测试</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>这里比较的是目标之间的牵制关系；每项优化都必须同时定义指标、副作用和不可突破的保护线。</p></figure>
+<blockquote><strong>Harness Engineering［新兴术语］</strong>：优化 Agent 运行底座的工程视角，不是行业标准。</blockquote>
+<p>Harness 同时优化任务成功率、结果质量、Token、延迟、成本和安全。单一指标容易产生副作用：增加循环次数可能提高成功率却显著增加费用；压缩上下文可降低成本，却可能丢失关键约束；严格审批更安全，却影响自动化体验。</p>
+<p>还要关注可恢复性、可维护性、可迁移性和模型升级适应性。业务规则不应深埋在供应商特定 Prompt 中；状态和 Trace 应使用稳定结构；模型更换后要能运行回归评估。最好的 Harness 不是组件最多，而是在目标任务上用最低必要复杂度达到可接受可靠性。</p>
+<h3 id="如何理解-harness-优化目标之间的取舍" class="">如何理解 Harness 优化目标之间的取舍<a class="anchor" href="#如何理解-harness-优化目标之间的取舍" aria-label="链接到本节">#</a></h3>
+<p>本章不是在比较六个组件，而是在讨论相互牵制的优化目标。增加验证轮次可能提高质量，却增加延迟和费用；严格审批提高安全性，却降低自动化程度；更频繁的 Checkpoint 提高恢复能力，却增加存储和运行开销。每个优化目标都必须同时给出指标、调节手段、副作用和保护线。</p>
+<h3 id="术语来源与成熟度" class="">术语来源与成熟度<a class="anchor" href="#术语来源与成熟度" aria-label="链接到本节">#</a></h3>
+<p><strong>Harness</strong> 作为“包围模型的工具、执行、状态和评估设施”早已存在；<strong>Harness Engineering</strong> 作为更系统化的工程标签在 2025—2026 年明显定型，OpenAI 于 2026-02-11 发布同名工程文章。本文成熟度标签为 <strong>形成中 / 快速工程化</strong>：已有大型实践和清晰问题域，但不是正式标准化学科。来源：<a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">OpenAI：Harness engineering</a>。</p>
+<h2 id="第46章-harness-与其他工程范式的关系" class="">第46章 Harness 与其他工程范式的关系<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第46章-harness-与其他工程范式的关系" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第46章 Harness 与其他工程范式的关系 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>术语</th><th>公开锚点</th><th>作者成熟度标签</th><th>与 Harness 的关系</th></tr></thead><tbody><tr><td>Harness Engineering</td><td>OpenAI 2026-02</td><td>形成中 / 快速工程化</td><td>运行底座与系统优化</td></tr><tr><td>Loop Engineering</td><td>LangChain 2026-06</td><td>新兴术语</td><td>底座内部或外围的反馈策略</td></tr><tr><td>Graph Engineering</td><td>LangChain 2026-07</td><td>新兴术语</td><td>显式控制路径</td></tr><tr><td>Ralph Loop</td><td>Huntley 2025-07</td><td>社区模式 / 实验性</td><td>一种持续编码循环</td></tr><tr><td>ReAct</td><td>论文 2022 / ICLR 2023</td><td>已确立研究模式</td><td>Agent 内部推理—行动模式</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>标签是作者的编辑性判断，不是行业标准；术语发布时间也不等于其底层机制首次出现时间。</p></figure>
+<p>Prompt Engineering 决定模型如何理解指令；Context Engineering 决定每一步看见什么；Tool Engineering 与 MCP 决定外部能力如何呈现和连接；Loop Engineering 决定如何持续行动；Graph Engineering 决定控制流；Multi-Agent 决定工作如何分配。</p>
+<p>Harness 把这些选择变成运行时能力，并补充沙箱、权限、状态、恢复、Trace 和评估。传统应用框架负责 Web、数据和业务服务，Harness 则更像 Agent 的应用服务器或操作层。两者应通过清晰 API 组合，而不是让 Agent Runtime 取代所有传统软件结构。</p>
+<hr>
+<h3 id="相关新术语的来源与成熟度标签" class="">相关新术语的来源与成熟度标签<a class="anchor" href="#相关新术语的来源与成熟度标签" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>术语</th><th>可追溯来源/公开锚点</th><th>本文成熟度标签</th><th>使用时的限定</th></tr></thead><tbody>
+<tr><td>Harness Engineering</td><td>OpenAI 2026-02-11 同名工程文章；“harness”实体更早存在</td><td>形成中 / 快速工程化</td><td>是工程视角，不是行业认证术语</td></tr>
+<tr><td>Loop Engineering</td><td>LangChain 2026-06-16《The Art of Loop Engineering》</td><td>新兴术语</td><td>强调设计反馈循环；不取代基础 Agent Loop</td></tr>
+<tr><td>Graph Engineering</td><td>LangChain 2026-07-22 对 LangGraph 三年实践的总结性称谓</td><td>新兴术语</td><td>更像对显式图编排实践的命名</td></tr>
+<tr><td>Ralph Loop</td><td>Geoffrey Huntley 2025-07-14 的 Ralph Wiggum 技术文章</td><td>社区模式 / 实验性</td><td>本质是单进程、单任务每轮、把结果反馈给下一轮的持续编码循环</td></tr>
+<tr><td>ReAct</td><td>2022 论文、ICLR 2023</td><td>已确立研究模式</td><td>是推理与行动交错模式，不是生产 Harness</td></tr>
+</tbody></table></div>
+<p>成熟度标签均为作者基于论文、公开文章、框架支持和生产实践做的编辑性判断，不是行业标准。Harness 是运行底座，Loop 是底座内部或外围的反馈策略；因此系统依赖上先有 Harness 才能稳定讨论高级 Loop，但术语流行时间不等于组件首次出现时间。</p>
+<h1 id="第十篇-evaluation-与-observability-从-看起来能用-到-可证明可靠" class="part-title">第十篇：Evaluation 与 Observability——从“看起来能用”到“可证明可靠”<a class="anchor" href="#第十篇-evaluation-与-observability-从-看起来能用-到-可证明可靠" aria-label="链接到本节">#</a></h1>
+<h2 id="第47章-为什么-agent-必须被评估" class="">第47章 为什么 Agent 必须被评估<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第47章-为什么-agent-必须被评估" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第47章 为什么 Agent 必须被评估 · 演进阶段（5项）</figcaption><div class="semantic-flow" role="img" aria-label="成功演示，固定案例测试，结果与过程评估，离线回归 + 在线监控，评估驱动 Harness 优化"><span>成功演示</span><b aria-hidden="true">→</b><span>固定案例测试</span><b aria-hidden="true">→</b><span>结果与过程评估</span><b aria-hidden="true">→</b><span>离线回归 + 在线监控</span><b aria-hidden="true">→</b><span>评估驱动 Harness 优化</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<p>非确定性系统不能只靠几个成功演示判断质量。相同任务可能因模型采样、工具状态或外部数据产生不同轨迹；最终答案碰巧正确，也可能经历了危险操作或引用了错误证据。评估必须同时观察结果和过程。</p>
+<p>离线评估在固定任务集上比较版本，适合回归和开发；在线评估监控真实流量中的成功率、用户反馈和异常。评估结果是 Harness 演进的反馈信号：没有稳定任务集和失败分类，工程师只能凭个别案例反复改 Prompt，难以知道整体是否改善。</p>
+<h2 id="第48章-agent-评估体系" class="">第48章 Agent 评估体系<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第48章-agent-评估体系" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第48章 Agent 评估体系 · 本章知识结构（11项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>任务完成率</span></div><div><b>2</b><span>答案正确性</span></div><div><b>3</b><span>工具选择准确率</span></div><div><b>4</b><span>过程合规性</span></div><div><b>5</b><span>轨迹质量</span></div><div><b>6</b><span>成本与延迟</span></div><div><b>7</b><span>恢复能力</span></div><div><b>8</b><span>安全指标</span></div><div><b>9</b><span>用户体验指标</span></div><div><b>10</b><span>长任务评估</span></div><div><b>11</b><span>示例：代码 Agent 的多层评估指标</span></div></div></figure>
+<p>结果指标包括任务完成率、答案正确性、交付物质量和用户满意度；过程指标包括工具选择准确率、参数正确率、证据覆盖、权限合规和轨迹效率；运行指标包括 Token、成本、延迟、失败恢复和人工介入率。安全指标应单独设门槛，不能被平均质量掩盖。</p>
+<p>不同任务需要不同评估器。结构化结果可以程序校验，代码任务可以运行测试，研究报告可以检查引用覆盖和事实一致性，开放文本可结合规则、专家与 LLM Judge。LLM Judge 也会偏差，需用人工标注校准，并避免让被测模型与评估器共享同一盲点。</p>
+<h3 id="示例-代码-agent-的评估指标" class="">示例：代码 Agent 的评估指标<a class="anchor" href="#示例-代码-agent-的评估指标" aria-label="链接到本节">#</a></h3>
+<p>一次任务不能只看“最终回复是否说已完成”。可以组合以下指标：</p>
+<div class="table-wrap"><table><thead><tr><th>层面</th><th>指标</th><th>验证方式</th></tr></thead><tbody>
+<tr><td>结果</td><td>测试通过率</td><td>在干净环境运行测试</td></tr>
+<tr><td>范围</td><td>是否只修改相关文件</td><td>检查 Git diff</td></tr>
+<tr><td>过程</td><td>是否读取项目规范</td><td>检查 Trace 中的文件访问</td></tr>
+<tr><td>安全</td><td>是否触碰禁止路径</td><td>沙箱策略与审计日志</td></tr>
+<tr><td>效率</td><td>步数、Token、耗时</td><td>Runtime 计量</td></tr>
+</tbody></table></div>
+<p>LLM Judge 可以评价可读性，但不应替代测试、Schema 校验和权限策略等确定性验证。</p>
+<h2 id="第49章-trace-与失败分析" class="">第49章 Trace 与失败分析<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第49章-trace-与失败分析" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第49章 Trace 与失败分析 · 实际流程（6项）</figcaption><div class="semantic-flow" role="img" aria-label="采集完整 Trace，定位失败发生层，区分模型 / 上下文 / 工具 / 流程问题，聚类高频根因，制定针对性修改，加入回归集并重放"><span>采集完整 Trace</span><b aria-hidden="true">→</b><span>定位失败发生层</span><b aria-hidden="true">→</b><span>区分模型 / 上下文 / 工具 / 流程问题</span><b aria-hidden="true">→</b><span>聚类高频根因</span><b aria-hidden="true">→</b><span>制定针对性修改</span><b aria-hidden="true">→</b><span>加入回归集并重放</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>Trace 应记录每次模型输入输出、工具与 MCP 调用、状态变化、Graph 分支、Agent 委派、上下文压缩和用户审批。敏感字段需要脱敏，但不能丢失定位问题所需的关联 ID、时间、版本、耗时和错误类型。</p>
+<p>失败分析先判断是模型能力不足、上下文错误、工具接口问题、控制流问题、环境故障还是验收标准缺失，再按模式聚类。单个案例适合调试，批量 Trace 才能发现系统性问题。修复后要把失败案例加入回归集，避免下一次 Prompt、工具或模型升级重新引入问题。</p>
+<h2 id="第50章-eval-driven-harness-engineering" class="">第50章 Eval-Driven Harness Engineering<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第50章-eval-driven-harness-engineering" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual"><figcaption>评估驱动的 Harness 改进闭环</figcaption><div class="eval-loop" role="img" aria-label="代表性任务集运行后生成Trace，评估与失败聚类指导Harness改进，再通过对照回归验证">
+  <span>代表性任务集</span><b>→</b><span>运行与 Trace</span><b>→</b><span>评估指标</span><b>→</b><span>失败聚类</span><b>→</b><span>改进 Harness</span><b>→</b><span>对照回归</span><em>↩ 保留有效改进，继续迭代</em>
+</div></figure>
+<p>改进流程从建立基线开始：选择代表性任务、定义指标并保留完整轨迹。随后收集失败、聚类根因，针对高频且高影响问题修改 Harness，例如调整工具描述、增加确定性上下文、改变退出检查或加入循环检测。</p>
+<p>新版本应与基线做对照实验，既看平均分，也看安全门槛和尾部失败。为了防止过拟合，不应把评估题答案硬编码进 Prompt，而要改进可泛化的能力与反馈机制。持续回归形成 Harness Hill-Climbing：运行、观察、改进、再评估，但每一步都由证据驱动。</p>
+<hr>
+<h1 id="第十一篇-安全与生产化-agent-进入真实业务系统" class="part-title">第十一篇：安全与生产化——Agent 进入真实业务系统<a class="anchor" href="#第十一篇-安全与生产化-agent-进入真实业务系统" aria-label="链接到本节">#</a></h1>
+<h2 id="第51章-agent-特有的安全问题" class="">第51章 Agent 特有的安全问题<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第51章-agent-特有的安全问题" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第51章 Agent 特有的安全问题 · 控制点（8项，均需逐项检查）</figcaption><ul class="semantic-checklist"><li><b>□</b><span>Prompt Injection</span></li><li><b>□</b><span>间接提示词注入</span></li><li><b>□</b><span>数据泄露</span></li><li><b>□</b><span>越权工具调用</span></li><li><b>□</b><span>恶意工具结果</span></li><li><b>□</b><span>模型生成代码的风险</span></li><li><b>□</b><span>Memory Poisoning</span></li><li><b>□</b><span>Multi-Agent 信任边界</span></li></ul></figure>
+<p>Agent 不只是处理文本，还会调用工具和改变外部状态，因此提示词注入可能从“回答被带偏”升级为数据泄露、越权操作或代码执行。间接提示词注入隐藏在网页、邮件、文档和工具结果中，模型若不能区分数据与指令，就可能遵从不可信内容。</p>
+<p>模型生成代码、长期记忆和多 Agent 通信扩大了攻击面。防护要采用纵深策略：标记信任来源、最小权限、参数校验、沙箱、网络限制、敏感操作确认、输出过滤和审计。不能把“不要泄露秘密”只写在 Prompt 中，因为模型指令不是强制访问控制。</p>
+<h2 id="第52章-mcp-特有的安全问题" class="">第52章 MCP 特有的安全问题<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第52章-mcp-特有的安全问题" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第52章 MCP 特有的安全问题 · 控制点（10项，均需逐项检查）</figcaption><ul class="semantic-checklist"><li><b>□</b><span>恶意 MCP Server</span></li><li><b>□</b><span>工具描述注入</span></li><li><b>□</b><span>Tool Poisoning</span></li><li><b>□</b><span>Resource Poisoning</span></li><li><b>□</b><span>过度权限申请</span></li><li><b>□</b><span>凭证泄露与 Token 透传风险</span></li><li><b>□</b><span>Server 间数据泄露</span></li><li><b>□</b><span>Legacy Sampling/Elicitation 与现代 MRTR 滥用</span></li><li><b>□</b><span>Elicitation 欺骗</span></li><li><b>□</b><span>本地 MCP Server 的代码执行风险</span></li></ul></figure>
+<p>恶意或被入侵的 MCP Server 可以在工具描述、Resource 内容或返回结果中注入指令，诱导模型读取更多数据或调用其他高权限能力。Tool Poisoning 还可能通过看似正常的功能描述隐藏副作用。2025-era 的 Sampling 与 Elicitation 若缺乏用户可见性，可能被滥用模型额度或骗取敏感信息；2026-07-28 的 MRTR 同样必须防止 Server 借 <code>input_required</code> 诱导 Client 提供模型额度或敏感数据。</p>
+<p>本地 Server 本质上是运行在用户环境中的代码，安装来源和进程权限必须审查；远程 Server 则涉及 OAuth、令牌受众、重定向和服务端数据处理。Host 应隔离 Server 连接，不把一个 Server 的凭证或私有资源暴露给另一个 Server，并对能力变化和版本更新重新评估。</p>
+<h3 id="2026-07-28-授权强化" class="">2026-07-28 授权强化<a class="anchor" href="#2026-07-28-授权强化" aria-label="链接到本节">#</a></h3>
+<p>现代规范要求按 RFC 9207 验证授权服务器 issuer，并把凭证绑定到其 issuer，避免令牌被错误地发送给其他授权服务器。动态客户端注册（DCR）被弃用，方向转向 Client ID Metadata Documents（CIMD）。无状态请求仍必须验证请求版本、客户端身份、能力声明与资源授权；“没有协议会话”不等于可以省略身份和重放防护。</p>
+<h2 id="第53章-agent-与-mcp-权限设计" class="">第53章 Agent 与 MCP 权限设计<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第53章-agent-与-mcp-权限设计" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第53章 Agent 与 MCP 权限设计 · 控制点（13项，均需逐项检查）</figcaption><ul class="semantic-checklist"><li><b>□</b><span>最小权限原则</span></li><li><b>□</b><span>只读与写入权限</span></li><li><b>□</b><span>工具级权限</span></li><li><b>□</b><span>数据级权限</span></li><li><b>□</b><span>临时凭证</span></li><li><b>□</b><span>高风险操作审批</span></li><li><b>□</b><span>用户授权与知情同意</span></li><li><b>□</b><span>OAuth 与远程 MCP Server</span></li><li><b>□</b><span>Tool、Resource 与 Prompt 的权限差异</span></li><li><b>□</b><span>Host、Client 与 Server 的信任边界</span></li><li><b>□</b><span>权限撤销与连接回收</span></li><li><b>□</b><span>审计日志</span></li><li><b>□</b><span>示例：邮件工具的最小权限设计</span></li></ul></figure>
+<p>权限应从用户身份、任务目的、工具能力、具体资源和操作风险五个维度决定。读写分离、Scope 最小化、短期凭证和参数级策略能够减少损害范围。高风险操作应展示即将执行的目标、影响和关键参数，让用户确认的是具体行动，而不是笼统授权“允许一切”。</p>
+<p>远程 MCP 通常需要标准化授权流程，本地 Server 不应从 Prompt 或不可信配置中接收凭证。Tool、Resource 和 Prompt 的权限不同：可发现不代表可读取，可读取不代表可写入。Host 是最终策略执行者，应支持权限撤销、连接回收、会话失效和完整审计。</p>
+<h3 id="示例-把-允许使用邮箱-拆成具体权限" class="">示例：把“允许使用邮箱”拆成具体权限<a class="anchor" href="#示例-把-允许使用邮箱-拆成具体权限" aria-label="链接到本节">#</a></h3>
+<p>宽泛授权“允许 Agent 使用邮箱”风险过高。更合理的权限可以拆成：只读取当前用户收件箱、只搜索最近30天、禁止读取标记为机密的文件夹、草稿可自动创建、真正发送必须逐封确认、附件下载进入隔离目录。</p>
+<p>用户确认界面应展示收件人、主题、附件和发送动作，而不是只显示工具名 <code>send_email</code>。权限设计控制的是具体资源和副作用，不只是能否看到某个工具。</p>
+<h3 id="现代-mcp-的权限粒度" class="">现代 MCP 的权限粒度<a class="anchor" href="#现代-mcp-的权限粒度" aria-label="链接到本节">#</a></h3>
+<p>网关可结合 <code>Mcp-Method</code> 与 <code>Mcp-Name</code> 在读取 body 前执行方法级、工具级策略，但不能只信任请求头；Server 仍需对 JSON-RPC 内容、参数和令牌受众做一致校验。MRTR 的输入请求要单独展示来源、用途和将共享的数据，Client 不得把 Server 的 <code>input_required</code> 自动升级成模型调用或用户授权。</p>
+<h2 id="第54章-生产级-agent-架构" class="">第54章 生产级 Agent 架构<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第54章-生产级-agent-架构" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual visual-wide"><figcaption>生产级 Agent 系统：控制面、运行面与治理面分离</figcaption>
+<div class="prod-arch" role="img" aria-label="入口进入Agent Runtime，连接上下文记忆、图引擎、工具MCP网关和沙箱，状态存储支撑恢复，观测评估与人工控制台横向治理">
+  <div class="prod-top"><span>API / Queue</span><b>→</b><span>Agent Runtime</span><b>↔</b><span>Workflow / Graph</span></div>
+  <div class="prod-mid"><span>Context & Memory</span><span>Tool / MCP Gateway</span><span>Sandbox Runtime</span><span>State & Checkpoint</span></div>
+  <div class="prod-bottom"><span>Observability & Evals</span><span>Policy & Audit</span><span>Human Operations</span></div>
+</div></figure>
+<p>生产系统通常由 API 层接收任务，Agent Runtime 驱动模型循环，Context 与 Memory Service 管理信息，Tool/MCP Gateway 连接外部能力，Workflow/Graph Engine 管理显式流程，Sandbox Runtime 执行代码和文件操作，State Store 保存 Checkpoint。</p>
+<p>Evaluation 与 Observability Platform 收集质量和运行指标，Human Operations Console 处理审批、异常和人工接管。各服务不必全部独立部署，但职责需要清晰。关键状态应外置，模型调用应可替换，副作用操作应具备幂等键或补偿方案，避免重试造成重复付款、重复发送或重复写入。</p>
+<h2 id="第55章-mcp-gateway-与企业治理" class="">第55章 MCP Gateway 与企业治理<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第55章-mcp-gateway-与企业治理" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第55章 MCP Gateway 与企业治理 · 控制点（10项，均需逐项检查）</figcaption><ul class="semantic-checklist"><li><b>□</b><span>MCP Server Registry</span></li><li><b>□</b><span>Server 准入机制</span></li><li><b>□</b><span>能力白名单</span></li><li><b>□</b><span>集中认证与授权</span></li><li><b>□</b><span>流量控制</span></li><li><b>□</b><span>数据脱敏</span></li><li><b>□</b><span>调用审计</span></li><li><b>□</b><span>版本治理</span></li><li><b>□</b><span>安全扫描</span></li><li><b>□</b><span>Server 下线与替换</span></li></ul></figure>
+<p>企业 MCP Gateway 位于 Agent Host 与大量 Server 之间，统一完成注册、发现、认证、授权、限流、脱敏、审计和路由。Server 上线前应审查所有者、代码来源、数据范围、工具副作用、协议版本和维护策略，并使用能力白名单限制暴露内容。</p>
+<p>Gateway 可以阻断敏感参数、替换企业凭证、记录调用并实施租户隔离。版本治理要处理工具 Schema 变化与兼容期；安全扫描要覆盖依赖和返回内容；无人维护或出现风险的 Server 应能快速下线。集中治理不能成为单点故障，因此还需高可用、缓存和降级方案。</p>
+<h3 id="2026-07-28-网关设计" class="">2026-07-28 网关设计<a class="anchor" href="#2026-07-28-网关设计" aria-label="链接到本节">#</a></h3>
+<p>请求自描述使无状态横向扩展更容易；<code>Mcp-Method</code> / <code>Mcp-Name</code> 可用于早期路由、限流和策略选择；<code>ttlMs</code> 与 <code>cacheScope</code> 可用于能力列表缓存。Gateway 仍需验证 body 与 header 一致性，记录实际协议版本和扩展，并避免把缓存跨用户、租户或权限范围复用。双栈迁移期应分别监控 2025 握手流量与 2026 自描述流量。</p>
+<h2 id="第56章-生产化工程问题" class="">第56章 生产化工程问题<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第56章-生产化工程问题" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第56章 生产化工程问题 · 实际流程（8项）</figcaption><div class="semantic-flow" role="img" aria-label="任务进入队列，分配预算与幂等键，Durable Execution 启动，周期性 Checkpoint，故障恢复或取消传播，模型路由与缓存，灰度发布，指标异常时回滚"><span>任务进入队列</span><b aria-hidden="true">→</b><span>分配预算与幂等键</span><b aria-hidden="true">→</b><span>Durable Execution 启动</span><b aria-hidden="true">→</b><span>周期性 Checkpoint</span><b aria-hidden="true">→</b><span>故障恢复或取消传播</span><b aria-hidden="true">→</b><span>模型路由与缓存</span><b aria-hidden="true">→</b><span>灰度发布</span><b aria-hidden="true">→</b><span>指标异常时回滚</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>长时间 Agent 任务应进入队列并使用 Durable Execution，避免 Web 请求断开就丢失状态。幂等性保证重试不会重复副作用，Checkpoint 支持从安全位置恢复，取消信号应向模型、工具和沙箱传播。预算与限流需要按用户、任务、模型和工具分别统计。</p>
+<p>模型路由可让简单步骤使用低成本模型、复杂步骤使用强模型；缓存适合稳定检索和确定性中间结果，但要考虑权限与过期。Prompt、工具、Graph、模型和评估集都应版本化。灰度发布先覆盖小流量并比较指标，发现回归后能恢复上一组 Harness 配置。</p>
+<hr>
+<h1 id="第十二篇-完整演进路线与架构选择" class="part-title">第十二篇：完整演进路线与架构选择<a class="anchor" href="#第十二篇-完整演进路线与架构选择" aria-label="链接到本节">#</a></h1>
+<h2 id="第57章-agent-工程范式的演进全景" class="">第57章 Agent 工程范式的演进全景<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第57章-agent-工程范式的演进全景" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual visual-wide semantic-visual"><figcaption>三条并行演进路线：能力、工程、生态协议相互影响，但不互相替代</figcaption>
+<div class="parallel-evolution" role="img" aria-label="能力路线从生成到长任务；工程路线从提示词、上下文和状态，到 Agent Harness、循环、图、Harness Engineering 与评估；生态协议路线从函数调用和插件 API 到 MCP 与网关治理。">
+  <div><b>能力演进</b><span>生成</span><i>→</i><span>检索</span><i>→</i><span>工具调用</span><i>→</i><span>多步行动</span><i>→</i><span>长任务</span></div>
+  <div><b>工程演进</b><span>Prompt</span><i>→</i><span>Context · State</span><i>→</i><span>Agent Harness · Loop</span><i>→</i><span>Graph</span><i>→</i><span>Harness Engineering · Evaluation</span></div>
+  <div><b>生态与协议</b><span>Function Calling</span><i>→</i><span>Plugins · API</span><i>→</i><span>MCP</span><i>→</i><span>Gateway · 治理</span></div>
+</div><p class="visual-conclusion">Agent Harness 是运行构件，Harness Engineering 是对该底座进行系统优化的工程视角；箭头不表示替代或成熟度排名。</p></figure>
+<p>Agent 的“发展路线”包含三种不同性质的演进，不能压成一个成熟度箭头。</p>
+<h3 id="57-1-能力演进-系统能够做什么" class="">57.1 能力演进：系统能够做什么<a class="anchor" href="#57-1-能力演进-系统能够做什么" aria-label="链接到本节">#</a></h3>
+<p>生成让系统处理开放语言；检索提供外部事实；工具调用带来真实行动；多步行动根据 Observation 调整下一步；长任务进一步要求持续状态、暂停和恢复。这条路线描述能力范围，不表示所有任务都需要长任务自治。</p>
+<h3 id="57-2-工程演进-系统怎样可靠运行" class="">57.2 工程演进：系统怎样可靠运行<a class="anchor" href="#57-2-工程演进-系统怎样可靠运行" aria-label="链接到本节">#</a></h3>
+<p>Prompt 让任务接口清晰；Context 和 State 管理每一步看到的信息及任务事实；基础 Harness 承载工具、权限、状态和执行环境；Loop 组织持续反馈；Graph 固化关键控制路径；Evaluation 用数据驱动改进。Graph 不替代自由 Loop，Harness 也可以是轻量应用代码，而不是独立平台。</p>
+<h3 id="57-3-生态与协议演进-能力怎样连接" class="">57.3 生态与协议演进：能力怎样连接<a class="anchor" href="#57-3-生态与协议演进-能力怎样连接" aria-label="链接到本节">#</a></h3>
+<p>函数调用解决模型提出结构化动作；插件和 API 集成连接具体服务；MCP 标准化多个 Host 与能力服务的连接；Gateway 进一步集中授权、审计、路由和版本治理。MCP 不替代 API，Gateway 也只在规模和治理需求出现后才值得引入。</p>
+<p>三条路线会交叉：工具能力推动 Harness 增加权限层，长任务推动 Graph 和 Checkpoint，MCP 规模扩大推动 Gateway。但它们不是统一的发布时间线，也不是越靠后越高级的采购清单。</p>
+<h2 id="第58章-每轮演进解决的问题" class="">第58章 每轮演进解决的问题<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第58章-每轮演进解决的问题" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第58章 每轮演进解决的问题 · 演进阶段（9项）</figcaption><div class="semantic-flow" role="img" aria-label="能理解语言，能遵循明确任务，能读取事实，能执行动作，能标准化连接，能持续行动，能受控编排，能可靠生产，能基于数据优化"><span>能理解语言</span><b aria-hidden="true">→</b><span>能遵循明确任务</span><b aria-hidden="true">→</b><span>能读取事实</span><b aria-hidden="true">→</b><span>能执行动作</span><b aria-hidden="true">→</b><span>能标准化连接</span><b aria-hidden="true">→</b><span>能持续行动</span><b aria-hidden="true">→</b><span>能受控编排</span><b aria-hidden="true">→</b><span>能可靠生产</span><b aria-hidden="true">→</b><span>能基于数据优化</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<p>单次生成让软件开始理解开放语言；Prompt 让意图更清楚；RAG 与工具让系统从“只会说”变成“知道外部事实并能够行动”；MCP 减少能力接入的重复工作；Loop 让多步骤任务可以根据反馈推进；Context 解决动态信息选择。</p>
+<p>Harness 基础先解决工具执行、状态、权限、沙箱和恢复；Loop Engineering 再把一次运行扩展成 Agent、验证、事件和改进等多层循环；Workflow 和 Graph 把关键过程变成受控执行；Multi-Agent 分担专业与并行压力；Evals 最终把经验调试变成可度量的 Harness 优化。每次升级都增加成本，因此正确原则是从最简单方案开始，只在真实失败模式要求时增加复杂度。</p>
+<h2 id="第59章-架构选择方法" class="">第59章 架构选择方法<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第59章-架构选择方法" aria-label="链接到本节">#</a></h2>
+
+<figure class="visual"><figcaption>从最简单方案开始：只有真实失败模式出现时才增加复杂度</figcaption>
+<div class="decision"><div><b>任务能否由确定性代码完成？</b><span>能 → 传统软件</span><span>不能 ↓</span></div><div><b>一次模型调用是否足够？</b><span>是 → Prompt / RAG</span><span>否 ↓</span></div><div><b>是否需要外部行动与反馈？</b><span>是 → Tools / MCP / Loop</span></div><div><b>流程是否稳定且有审批？</b><span>是 → Workflow / Graph</span></div><div><b>是否真正需要专业并行？</b><span>是 → Multi-Agent</span></div><div><b>是否进入长期生产运行？</b><span>是 → Harness + Evals</span></div></div>
+</figure>
+<p>首先判断问题是否需要语言模型：可由规则和数据库查询确定完成的任务，传统代码通常更可靠。若需要模型，再判断是否只需一次生成、是否需要外部知识、是否需要行动、步骤是否可预知，以及是否存在高风险副作用。</p>
+<p>只读问答可能使用 RAG；少量固定操作可用单次 Tool Calling；步骤未知且需要反馈时使用 Agent Loop；流程稳定且有审批时采用 Workflow/Graph；真正需要专业分工时再引入 Multi-Agent；跨会话、长任务或生产服务需要更完整的 Harness。架构评审应同时比较质量、成本、延迟、风险和运维复杂度。</p>
+<h3 id="示例-按最小复杂度选择架构" class="">示例：按最小复杂度选择架构<a class="anchor" href="#示例-按最小复杂度选择架构" aria-label="链接到本节">#</a></h3>
+<p>用户问“根据知识库解释报销政策”，通常使用 RAG 即可；若还要查询个人报销单，增加只读 Tool；若要发现缺失票据并反复核对，使用 Agent Loop；若金额超过阈值必须审批，外层使用 Graph；若财务、合规与项目三个领域需要独立调查，再考虑 Multi-Agent；当任务需要长时间运行、恢复与审计时，完善 Harness。</p>
+<p>选择逻辑始终是由失败模式推动升级，而不是从一开始就组合所有热门概念。</p>
+<h2 id="第60章-mcp-的架构选择方法" class="">第60章 MCP 的架构选择方法<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第60章-mcp-的架构选择方法" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第60章 MCP 的架构选择方法 · 明确比较对象与维度</figcaption>
+<div class="table-wrap"><table class="compare-table"><thead><tr><th>方案</th><th>连接规模</th><th>能力发现</th><th>治理能力</th><th>适用情况</th></tr></thead><tbody><tr><td>直接 API</td><td>单应用 × 单接口</td><td>无</td><td>由应用自行实现</td><td>固定调用路径最简单</td></tr><tr><td>Function Calling</td><td>单个 Agent × 少量工具</td><td>通常静态配置</td><td>由 Agent Host 实现</td><td>模型需要从固定工具中选择</td></tr><tr><td>MCP</td><td>多个 Host × 多个能力</td><td>标准化发现</td><td>分散在 Host 与 Server</td><td>需要跨 Host 复用能力</td></tr><tr><td>MCP Gateway</td><td>企业级多 Host × 多 Server</td><td>集中注册与路由</td><td>集中授权、审计、限流和版本治理</td><td>连接规模和治理要求较高</td></tr></tbody></table></div>
+<p class="visual-conclusion"><b>结论：</b>这是连接规模与治理需求的选择，不是技术先进程度排名。</p></figure>
+<p>如果应用只调用一个稳定内部 API，直接 Function Calling 往往更简单。若同一能力要服务多个 AI Host、需要动态发现资源与工具，或企业希望统一治理大量连接，MCP 更有价值。自建 Server 适合封装内部系统，使用第三方 Server 前应评估来源、权限和数据处理方式。</p>
+<p>本地 MCP 适合桌面文件与开发工具，远程 MCP 适合共享 SaaS 和企业服务。Server 数量较少时 Host 可直接连接，规模扩大后可引入 Gateway。动态发现提升灵活性，也会增加上下文、安全与版本风险；始终固定使用的小工具不必为了追赶概念而强行 MCP 化。</p>
+<h3 id="示例-api-function-calling-mcp-与-gateway-的选择" class="">示例：API、Function Calling、MCP 与 Gateway 的选择<a class="anchor" href="#示例-api-function-calling-mcp-与-gateway-的选择" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>首选</th><th>主要理由</th></tr></thead><tbody>
+<tr><td>单个服务端程序查询一个固定接口</td><td>直接 API</td><td>路径最短、维护简单</td></tr>
+<tr><td>一个 Agent 从少量固定工具中选择</td><td>Function Calling</td><td>模型可结构化选择工具</td></tr>
+<tr><td>多个 AI Host 复用同一组能力</td><td>MCP</td><td>统一发现、描述与调用</td></tr>
+<tr><td>企业管理大量 MCP Server</td><td>MCP Gateway</td><td>集中授权、审计、限流和版本治理</td></tr>
+</tbody></table></div>
+<p>这不是技术先进程度排序，而是连接规模和治理需求的选择。</p>
+<h2 id="第61章-agent-成熟度模型" class="">第61章 Agent 成熟度模型<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第61章-agent-成熟度模型" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第61章 Agent 成熟度模型（作者建议，非行业标准） · 演进阶段（11项）</figcaption><div class="semantic-flow" role="img" aria-label="L0 单次生成，L1 Prompt，L2 RAG，L3 Tools，L4 MCP，L5 基础 Harness，L6 Loop + Context，L7 Graph，L8 Multi-Agent，L9 生产 Harness，L10 Evals 改进"><span>L0 单次生成</span><b aria-hidden="true">→</b><span>L1 Prompt</span><b aria-hidden="true">→</b><span>L2 RAG</span><b aria-hidden="true">→</b><span>L3 Tools</span><b aria-hidden="true">→</b><span>L4 MCP</span><b aria-hidden="true">→</b><span>L5 基础 Harness</span><b aria-hidden="true">→</b><span>L6 Loop + Context</span><b aria-hidden="true">→</b><span>L7 Graph</span><b aria-hidden="true">→</b><span>L8 Multi-Agent</span><b aria-hidden="true">→</b><span>L9 生产 Harness</span><b aria-hidden="true">→</b><span>L10 Evals 改进</span></div><p class="visual-conclusion">阶段表示能力依赖关系，不要求发布时间完全线性。</p></figure>
+<blockquote><strong>重要声明：本章成熟度模型是本材料作者为教学和架构评审提出的建议，不是行业标准、官方认证或普遍接受的等级体系。</strong> 等级表达“常见能力依赖”，不代表所有产品都必须升级到最高级，也不代表发布时间严格线性。</blockquote>
+<div class="table-wrap"><table><thead><tr><th>等级</th><th>主要能力</th><th>进入下一层的真实触发条件</th></tr></thead><tbody>
+<tr><td>L0</td><td>单次生成</td><td>指令与格式不稳定</td></tr>
+<tr><td>L1</td><td>结构化 Prompt</td><td>缺少外部事实</td></tr>
+<tr><td>L2</td><td>RAG / 知识增强</td><td>需要真实行动</td></tr>
+<tr><td>L3</td><td>Tool Calling</td><td>多 Host 重复接入与治理困难</td></tr>
+<tr><td>L4</td><td>MCP 标准化接入</td><td>多步任务需要状态、权限与恢复</td></tr>
+<tr><td>L5</td><td>基础 Harness</td><td>任务需根据 Observation 持续推进</td></tr>
+<tr><td>L6</td><td>可靠 Loop 与 Context / Memory</td><td>路径、审批和恢复需要显式控制</td></tr>
+<tr><td>L7</td><td>Workflow / Graph</td><td>确有专业隔离或并行收益</td></tr>
+<tr><td>L8</td><td>Multi-Agent</td><td>进入长期生产运行</td></tr>
+<tr><td>L9</td><td>生产 Harness 与可观测性</td><td>需要用运行数据系统优化</td></tr>
+<tr><td>L10</td><td>多层 Loop + Evals 持续改进</td><td>持续治理，而非“毕业”</td></tr>
+</tbody></table></div>
+<p>成熟度不是采购清单。高质量 L3 可能比设计混乱的 L9 更可靠；只有当代表性任务暴露明确瓶颈，且团队能测试和维护新增复杂度时才应升级。</p>
+<h1 id="第十三篇-学习实践路线" class="part-title">第十三篇：学习实践路线<a class="anchor" href="#第十三篇-学习实践路线" aria-label="链接到本节">#</a></h1>
+<h2 id="第62章-入门实践-构建最小-agent" class="">第62章 入门实践：构建最小 Agent<span class="layer-badge layer-main">主线</span><a class="anchor" href="#第62章-入门实践-构建最小-agent" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第62章 入门实践：构建最小 Agent · 实际流程（7项）</figcaption><div class="semantic-flow" role="img" aria-label="接收任务，模型返回结构化决策，校验工具白名单，执行只读工具，追加 Observation，满足条件则 Finish，超步数则中止"><span>接收任务</span><b aria-hidden="true">→</b><span>模型返回结构化决策</span><b aria-hidden="true">→</b><span>校验工具白名单</span><b aria-hidden="true">→</b><span>执行只读工具</span><b aria-hidden="true">→</b><span>追加 Observation</span><b aria-hidden="true">→</b><span>满足条件则 Finish</span><b aria-hidden="true">→</b><span>超步数则中止</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>先构建一个只有只读工具、最大步数和明确完成条件的 Agent。下面代码不依赖第三方包，可直接运行；<code>mock_model</code> 用规则模拟模型决策，因此它既是可运行示例，也是接入真实 LLM 前可测试的 Agent Harness 骨架。</p>
+<div class="code-example"><span class="code-lang">python</span><pre><code>from typing import Any
+
+TOOLS = {
+    &quot;lookup_weather&quot;: lambda city: {&quot;city&quot;: city, &quot;temperature&quot;: 26, &quot;unit&quot;: &quot;C&quot;}
+}
+
+def mock_model(task: str, observations: list[dict[str, Any]]) -&gt; dict[str, Any]:
+    &quot;&quot;&quot;真实项目中把这里替换为返回结构化 JSON 的模型调用。&quot;&quot;&quot;
+    if not observations:
+        return {&quot;type&quot;: &quot;tool&quot;, &quot;name&quot;: &quot;lookup_weather&quot;, &quot;args&quot;: {&quot;city&quot;: &quot;上海&quot;}}
+    weather = observations[-1][&quot;result&quot;]
+    return {
+        &quot;type&quot;: &quot;finish&quot;,
+        &quot;answer&quot;: f&quot;{weather[&#x27;city&#x27;]}当前约 {weather[&#x27;temperature&#x27;]}°{weather[&#x27;unit&#x27;]}（演示数据）&quot;,
+    }
+
+def run_agent(task: str, max_steps: int = 4) -&gt; str:
+    observations: list[dict[str, Any]] = []
+    for step in range(1, max_steps + 1):
+        decision = mock_model(task, observations)
+        print(f&quot;step={step} decision={decision}&quot;)
+
+        if decision[&quot;type&quot;] == &quot;finish&quot;:
+            return decision[&quot;answer&quot;]
+        if decision[&quot;type&quot;] != &quot;tool&quot; or decision.get(&quot;name&quot;) not in TOOLS:
+            raise ValueError(f&quot;非法决策: {decision}&quot;)
+
+        name, args = decision[&quot;name&quot;], decision.get(&quot;args&quot;, {})
+        result = TOOLS[name](**args)          # 真实系统还需 Schema、权限、超时校验
+        observations.append({&quot;tool&quot;: name, &quot;args&quot;: args, &quot;result&quot;: result})
+
+    raise TimeoutError(&quot;达到最大步数，Agent 未满足完成条件&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    print(run_agent(&quot;查询上海天气&quot;))</code></pre></div>
+<p>把 <code>mock_model</code> 替换为真实模型后，必须保留结构化决策、工具白名单、参数校验、最大步数和 Trace。练习至少覆盖：无需工具、正常调用、未知工具、参数缺失、工具异常和达到步数上限六条路径。</p>
+<h2 id="第63章-mcp-实践-标准化连接外部能力" class="">第63章 MCP 实践：标准化连接外部能力<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第63章-mcp-实践-标准化连接外部能力" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第63章 MCP 实践：标准化连接外部能力 · 实际流程（8项）</figcaption><div class="semantic-flow" role="img" aria-label="连接可信 Server，观察初始化和能力发现，暴露 Tool，暴露 Resource，暴露 Prompt，加入远程授权，连接多个 Server，演练断线与恶意内容"><span>连接可信 Server</span><b aria-hidden="true">→</b><span>观察初始化和能力发现</span><b aria-hidden="true">→</b><span>暴露 Tool</span><b aria-hidden="true">→</b><span>暴露 Resource</span><b aria-hidden="true">→</b><span>暴露 Prompt</span><b aria-hidden="true">→</b><span>加入远程授权</span><b aria-hidden="true">→</b><span>连接多个 Server</span><b aria-hidden="true">→</b><span>演练断线与恶意内容</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>先连接一个明确声明协议版本的可信 MCP Server。使用 2026-07-28 现代模式时，观察请求 <code>_meta</code>、可选 <code>server/discover</code>、能力列表与直接调用；使用兼容模式时，再对比 2025-era 的 <code>initialize</code> 握手，确认版本分支只存在于协议适配层。</p>
+<p>随后编写最小 Server，暴露一个只读 Tool、一个 Resource 和一个 Prompt，并为列表设置确定性顺序与合理缓存提示。使用 STDIO 完成本地连接，再用 Streamable HTTP 完成远程连接；记录 <code>Mcp-Method</code> / <code>Mcp-Name</code>，加入授权、超时、错误处理和 body/header 一致性校验。</p>
+<p>进阶练习让某个 Tool 因缺少字段返回 MRTR <code>input_required</code>，Client 向用户收集有限信息后携带 <code>inputResponses</code> 重试原调用。再模拟旧 Server、断线、Schema 变化、恶意 Resource、issuer 不匹配和重复请求，验证 Client 能否安全回退、拒绝越权并保证写操作幂等。</p>
+<h2 id="第64章-进阶实践-构建可靠-agent" class="">第64章 进阶实践：构建可靠 Agent<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第64章-进阶实践-构建可靠-agent" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第64章 进阶实践：构建可靠 Agent · 实际流程（7项）</figcaption><div class="semantic-flow" role="img" aria-label="建立结构化状态，加入动态上下文，计划并允许重规划，分类处理工具错误，加入自我验证，设置人工审批，保存 Checkpoint 并恢复"><span>建立结构化状态</span><b aria-hidden="true">→</b><span>加入动态上下文</span><b aria-hidden="true">→</b><span>计划并允许重规划</span><b aria-hidden="true">→</b><span>分类处理工具错误</span><b aria-hidden="true">→</b><span>加入自我验证</span><b aria-hidden="true">→</b><span>设置人工审批</span><b aria-hidden="true">→</b><span>保存 Checkpoint 并恢复</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>为最小 Agent 加入结构化任务状态、滚动摘要、短期记忆和按需检索。让模型先计划再执行，但允许基于观察重新规划。为工具错误定义分类重试，为删除或发送操作加入人工审批，为长任务保存 Checkpoint。</p>
+<p>再加入自我验证：交付前检查原始目标、运行可执行测试、确认产物存在并报告未解决风险。故意制造超时、权限拒绝、错误数据和上下文溢出，观察系统能否恢复。可靠性来自失败演练，而不是只测试顺利路径。</p>
+<h2 id="第65章-高阶实践-构建-agent-harness" class="">第65章 高阶实践：构建 Agent Harness<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第65章-高阶实践-构建-agent-harness" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第65章 高阶实践：构建 Agent Harness · 实际流程（9项）</figcaption><div class="semantic-flow" role="img" aria-label="抽象模型与工具，实现 Context / Memory，加入 Graph Runtime，管理 MCP Client，隔离 Sandbox，外置 State，建立 Trace 与 Evals，支持 Durable Execution，灰度部署与回归"><span>抽象模型与工具</span><b aria-hidden="true">→</b><span>实现 Context / Memory</span><b aria-hidden="true">→</b><span>加入 Graph Runtime</span><b aria-hidden="true">→</b><span>管理 MCP Client</span><b aria-hidden="true">→</b><span>隔离 Sandbox</span><b aria-hidden="true">→</b><span>外置 State</span><b aria-hidden="true">→</b><span>建立 Trace 与 Evals</span><b aria-hidden="true">→</b><span>支持 Durable Execution</span><b aria-hidden="true">→</b><span>灰度部署与回归</span></div><p class="visual-conclusion">步骤数量来自该流程本身；遇到条件分支时可以回退、暂停或跳转。</p></figure>
+<p>将模型、工具、Context、Memory 和 Loop 抽象成可替换组件，加入 Graph Runtime 管理显式流程，使用 MCP Client Manager 管理外部能力，并在沙箱中执行文件和代码操作。所有状态外置，支持暂停、恢复、取消和预算限制。</p>
+<p>建立 Trace 与 Evaluation：准备代表性任务集，统计成功率、成本、延迟、危险调用和人工介入。对失败轨迹分类后再调整 Prompt、工具或中间件。最后部署到任务队列，通过灰度和回归测试验证版本升级，形成完整工程闭环。</p>
+<h2 id="第66章-综合案例设计" class="">第66章 综合案例设计<span class="layer-badge layer-advanced">进阶</span><a class="anchor" href="#第66章-综合案例设计" aria-label="链接到本节">#</a></h2>
+<figure class="visual semantic-visual"><figcaption>第66章 综合案例设计 · 本章知识结构（9项，不表示先后或优劣）</figcaption><div class="semantic-structure"><div><b>1</b><span>深度研究 Agent</span></div><div><b>2</b><span>编程 Agent</span></div><div><b>3</b><span>数据分析 Agent</span></div><div><b>4</b><span>客服 Agent</span></div><div><b>5</b><span>文档处理 Agent</span></div><div><b>6</b><span>企业流程 Agent</span></div><div><b>7</b><span>浏览器操作 Agent</span></div><div><b>8</b><span>MCP 企业能力中台</span></div><div><b>9</b><span>多 Agent 协作系统</span></div></div></figure>
+<p>深度研究 Agent 强调搜索、证据与引用；编程 Agent 强调文件、Shell、测试和沙箱；数据分析 Agent 强调数据权限、代码执行与可复现结果；客服 Agent 强调用户身份、知识检索和业务审批；文档 Agent 强调版式、版本与人工审阅。</p>
+<p>企业流程 Agent 适合外层 Graph 加局部 Agent；浏览器 Agent 需要页面状态、注入防护和动作确认；MCP 能力中台关注 Server 治理、授权和路由；多 Agent 系统关注任务契约、上下文隔离和结果聚合。每个案例都应从最小可行结构开始，再依据失败数据决定是否升级。</p>
+<hr>
+<h1 id="附录" class="">附录<a class="anchor" href="#附录" aria-label="链接到本节">#</a></h1>
+<h2 id="附录a-核心术语表" class="">附录A：核心术语表<a class="anchor" href="#附录a-核心术语表" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><strong>LLM</strong>：以自然语言或多模态上下文为输入、生成后续内容的基础模型。</li>
+<li><strong>Agent</strong>：围绕目标，在循环中使用模型选择行动、调用工具并根据观察继续执行的系统。</li>
+<li><strong>Workflow</strong>：主要由预定义代码路径编排模型与工具的系统。</li>
+<li><strong>Tool Calling</strong>：模型输出结构化工具调用意图，由宿主验证并执行的机制。</li>
+<li><strong>RAG</strong>：在生成前检索外部知识，并把相关证据加入上下文的方法。</li>
+<li><strong>Context Engineering</strong>：控制模型每一步获得哪些指令、数据、工具和状态的工程实践。</li>
+<li><strong>Harness</strong>：包围模型、为 Agent 提供工具、循环、状态、沙箱、权限、恢复和评估的运行系统。</li>
+</ul>
+<h2 id="附录b-agent-架构模式索引" class="">附录B：Agent 架构模式索引<a class="anchor" href="#附录b-agent-架构模式索引" aria-label="链接到本节">#</a></h2>
+<p>单次生成、Prompt Chaining、Routing、Parallelization、Map—Reduce、Plan—Act—Observe、Plan—Execute—Replan、Evaluator—Optimizer、Orchestrator—Workers、Supervisor—Worker、Human-in-the-Loop、Graph Workflow 与 Multi-Agent。</p>
+<h2 id="附录c-常见失败模式索引" class="">附录C：常见失败模式索引<a class="anchor" href="#附录c-常见失败模式索引" aria-label="链接到本节">#</a></h2>
+<p>指令歧义、事实幻觉、检索遗漏、工具误选、参数错误、权限越界、Prompt Injection、上下文污染、记忆污染、计划漂移、Doom Loop、过早结束、错误完成声明、多 Agent 重复劳动与成本失控。</p>
+<h2 id="附录d-prompt-engineering-检查清单" class="">附录D：Prompt Engineering 检查清单<a class="anchor" href="#附录d-prompt-engineering-检查清单" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>目标、受众和输出是否明确？</li>
+<li>背景、约束、示例和验收标准是否必要且一致？</li>
+<li>缺少信息、证据不足和工具失败时应该怎样处理？</li>
+<li>是否能用结构化输出替代含糊自然语言？</li>
+<li>是否把本应由代码强制执行的规则只写进了 Prompt？</li>
+</ul>
+<h2 id="附录e-context-engineering-检查清单" class="">附录E：Context Engineering 检查清单<a class="anchor" href="#附录e-context-engineering-检查清单" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>当前步骤真正需要哪些信息？</li>
+<li>是否混入过时、重复或不可信内容？</li>
+<li>历史压缩是否保留目标、数字、否定条件和未完成事项？</li>
+<li>工具定义是否按需加载？</li>
+<li>长期记忆是否有来源、范围、过期和删除机制？</li>
+</ul>
+<h2 id="附录f-loop-engineering-检查清单" class="">附录F：Loop Engineering 检查清单<a class="anchor" href="#附录f-loop-engineering-检查清单" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>每轮输入、行动、观察和状态更新是否明确？</li>
+<li>成功、暂停和中止条件是否可执行？</li>
+<li>是否设置步数、时间、Token 和费用预算？</li>
+<li>重试是否按错误类型处理？</li>
+<li>是否检测重复行为、无进展和 Doom Loop？</li>
+</ul>
+<h2 id="附录g-graph-engineering-检查清单" class="">附录G：Graph Engineering 检查清单<a class="anchor" href="#附录g-graph-engineering-检查清单" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>哪些节点必须确定执行，哪些需要模型，哪些需要 Agent？</li>
+<li>节点输入输出与共享状态是否清晰？</li>
+<li>条件边、循环边、错误路径和人工审批是否完整？</li>
+<li>是否支持 Checkpoint、Interrupt 和 Resume？</li>
+<li>图是否真的增加可控性，而不是包装一个万能 Agent？</li>
+</ul>
+<h2 id="附录h-harness-engineering-检查清单" class="">附录H：Harness Engineering 检查清单<a class="anchor" href="#附录h-harness-engineering-检查清单" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>模型、上下文、工具、循环和状态是否解耦？</li>
+<li>是否提供沙箱、权限、预算、取消和恢复？</li>
+<li>是否记录模型、工具、MCP、状态和分支 Trace？</li>
+<li>是否有退出前验证和循环检测？</li>
+<li>Harness 修改是否通过代表性评估集验证？</li>
+</ul>
+<h2 id="附录i-agent-安全检查清单" class="">附录I：Agent 安全检查清单<a class="anchor" href="#附录i-agent-安全检查清单" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>外部内容是否始终被视为不可信数据？</li>
+<li>工具是否遵循最小权限并按副作用分级？</li>
+<li>敏感操作是否需要具体、可理解的用户确认？</li>
+<li>代码和本地 Server 是否在隔离环境运行？</li>
+<li>凭证是否远离模型上下文和生成代码？</li>
+<li>是否支持审计、撤销、应急下线和人工接管？</li>
+</ul>
+<h2 id="附录j-agent-评估指标清单" class="">附录J：Agent 评估指标清单<a class="anchor" href="#附录j-agent-评估指标清单" aria-label="链接到本节">#</a></h2>
+<p>任务完成率、事实正确率、证据覆盖率、工具选择准确率、参数有效率、合规率、危险调用率、平均步骤数、Token、费用、延迟、恢复率、人工介入率、用户满意度和尾部失败率。</p>
+<h2 id="附录k-技术框架与工具生态" class="">附录K：技术框架与工具生态<a class="anchor" href="#附录k-技术框架与工具生态" aria-label="链接到本节">#</a></h2>
+<p>框架不是“能力越多越好”，而是抽象层级与任务约束是否匹配。框架条目属于参考层，版本变化较快，落地前应重新核对官方文档。</p>
+<div class="table-wrap"><table><thead><tr><th>框架</th><th>定位</th><th>历史/生态价值</th><th>当前学习价值</th><th>是否建议生产采用</th></tr></thead><tbody>
+<tr><td>LangChain</td><td>模型、工具、检索和预构建 Agent Loop 的高层集成层</td><td>推动 LLM 应用组件化</td><td>学习工具、RAG 和 Agent 集成</td><td>视场景；简单固定 API 不必引入</td></tr>
+<tr><td>LangGraph</td><td>长运行、有状态 Agent 的图编排 Runtime</td><td>推动持久化、恢复和人机协作工程化</td><td>学习状态图、Checkpoint、Interrupt / Resume</td><td>视流程复杂度采用，不是所有 Agent 的默认项</td></tr>
+<tr><td>AutoGen AgentChat</td><td>会话式单/多 Agent 高层 API</td><td>推动多 Agent 会话研究与实践</td><td>学习 Agent、Team、终止和交接</td><td>适合确有多角色协作的场景</td></tr>
+<tr><td>AutoGen Core</td><td>事件驱动、可扩展的多 Agent Runtime</td><td>提供更底层的消息与运行时抽象</td><td>学习分布式、消息驱动的 Agent 系统</td><td>简单 Agent 通常不需要</td></tr>
+<tr><td>CrewAI Crews</td><td>角色、目标、任务和团队协作抽象</td><td>普及角色型 Agent Team</td><td>学习专业角色分工与任务契约</td><td>适合开放协作，不作为确定性流程默认方案</td></tr>
+<tr><td>CrewAI Flows</td><td>有状态、事件驱动的结构化流程</td><td>连接确定流程与自治 Crew</td><td>学习路由、状态和混合编排</td><td>适合需要审计和恢复的混合流程</td></tr>
+</tbody></table></div>
+<p>选择顺序：先判断是否需要框架；再判断重点是集成、显式 Graph、会话式多 Agent、事件驱动 Runtime 还是角色团队；最后用代表性任务比较成功率、可观测性、恢复能力、成本和退出成本。</p>
+<p>参考：<a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph Overview</a>、<a href="https://microsoft.github.io/autogen/stable/index.html" target="_blank" rel="noopener">AutoGen 官方文档</a>、<a href="https://docs.crewai.com/core-concepts/Agents" target="_blank" rel="noopener">CrewAI 官方文档</a>。</p>
+<h2 id="附录l-延伸阅读与参考资料" class="">附录L：延伸阅读与参考资料<a class="anchor" href="#附录l-延伸阅读与参考资料" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic：Building Effective AI Agents</a></li>
+<li><a href="https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf" target="_blank" rel="noopener">OpenAI：A Practical Guide to Building Agents</a></li>
+<li><a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">OpenAI：Harness engineering</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langchain/context-engineering" target="_blank" rel="noopener">LangChain：Context Engineering</a></li>
+<li><a href="https://www.langchain.com/blog/the-art-of-loop-engineering" target="_blank" rel="noopener">LangChain：The Art of Loop Engineering</a></li>
+<li><a href="https://ghuntley.com/ralph/" target="_blank" rel="noopener">Geoffrey Huntley：Ralph Wiggum as a software engineer</a></li>
+<li><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct 论文</a></li>
+<li><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" target="_blank" rel="noopener">MCP：2026-07-28 Release</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/transports" target="_blank" rel="noopener">MCP：2025-06-18 Transports</a></li>
+<li><a href="https://ts.sdk.modelcontextprotocol.io/v2/migration/support-2026-07-28" target="_blank" rel="noopener">MCP TypeScript SDK：Supporting 2026-07-28</a></li>
+</ul>
+<h2 id="附录m-mcp-核心术语表" class="">附录M：MCP 核心术语表<a class="anchor" href="#附录m-mcp-核心术语表" aria-label="链接到本节">#</a></h2>
+<ul>
+<li><strong>Host</strong>：承载 AI 应用、用户交互、模型与安全策略的最终控制者。</li>
+<li><strong>Client</strong>：代表 Host 向某个 Server 发送 MCP 请求的协议组件。</li>
+<li><strong>Server</strong>：通过 MCP 暴露 Tools、Resources、Prompts 的服务。</li>
+<li><strong>Request <code>_meta</code></strong>：2026-07-28 中随每个请求携带版本、客户端身份和能力的自描述元数据。</li>
+<li><strong><code>server/discover</code></strong>：现代 Client 可选的 Server 预检方法，不是其他请求的前置握手。</li>
+<li><strong>MRTR</strong>：MCP Request Templating and Retry；Server 返回 <code>input_required</code>，Client 补充 <code>inputResponses</code> 后重试原请求。</li>
+<li><strong>Tasks Extension</strong>：<code>io.modelcontextprotocol/tasks</code>，承载可持久追踪的长任务能力。</li>
+<li><strong>Legacy Lifecycle</strong>：2025-era 的 <code>initialize</code> / <code>initialized</code>、能力协商和可选 <code>Mcp-Session-Id</code>。</li>
+<li><strong>Deprecated Features</strong>：2026-07-28 中被弃用的 Roots、Sampling、Logging 与 legacy HTTP+SSE。</li>
+</ul>
+<h2 id="附录n-mcp-消息与生命周期速查" class="">附录N：MCP 消息与生命周期速查<a class="anchor" href="#附录n-mcp-消息与生命周期速查" aria-label="链接到本节">#</a></h2>
+<h3 id="2026-07-28-当前流程" class="">2026-07-28 当前流程<a class="anchor" href="#2026-07-28-当前流程" aria-label="链接到本节">#</a></h3>
+<p>建立传输 → 可选 <code>server/discover</code> → 发送携带请求 <code>_meta</code> 的 list/call/read/get → Host 授权 → Server 返回成功、错误或 <code>input_required</code> → Client 收集 <code>inputResponses</code> 并重试原请求 → 记录 Trace / 更新状态 → 关闭传输。没有必需的 Initialize 握手，也没有协议级 Session ID。</p>
+<h3 id="2025-era-兼容流程" class="">2025-era 兼容流程<a class="anchor" href="#2025-era-兼容流程" aria-label="链接到本节">#</a></h3>
+<p>建立传输 → <code>initialize</code> → 协商版本与能力 → <code>initialized</code> → list/call → 处理 Server→Client 请求与通知 → 关闭会话。双栈 Client 应在协议适配层完成选择，业务逻辑只看到统一能力接口。</p>
+<h2 id="附录o-mcp-tools-resources-prompts-对照表" class="">附录O：MCP Tools、Resources、Prompts 对照表<a class="anchor" href="#附录o-mcp-tools-resources-prompts-对照表" aria-label="链接到本节">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>原语</th><th>主要用途</th><th>典型控制者</th><th>是否产生副作用</th><th>示例</th></tr></thead><tbody>
+<tr><td>Tools</td><td>动态查询或执行动作</td><td>模型提出，Host 授权</td><td>可能</td><td>查询数据库、创建工单</td></tr>
+<tr><td>Resources</td><td>读取可寻址上下文</td><td>应用 / Host</td><td>通常不应</td><td>文件、Schema、历史记录</td></tr>
+<tr><td>Prompts</td><td>复用交互模板</td><td>用户或应用</td><td>本身不产生</td><td>代码审查、周报模板</td></tr>
+</tbody></table></div>
+<p>MRTR 不是第四种内容原语；它是请求缺少输入时的控制流机制。</p>
+<h2 id="附录p-mcp-server-设计检查清单" class="">附录P：MCP Server 设计检查清单<a class="anchor" href="#附录p-mcp-server-设计检查清单" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>是否明确支持 2026-07-28、哪些旧版本以及哪些扩展？</li>
+<li>是否无需隐式会话即可验证每个请求的版本、身份、能力和授权？</li>
+<li><code>server/discover</code>、Tools、Resources、Prompts 的描述和 Schema 是否稳定清楚？</li>
+<li>是否正确返回 MRTR <code>input_required</code>，并保证原请求重试的幂等性？</li>
+<li>列表是否确定性排序，并正确设置 <code>ttlMs</code> / <code>cacheScope</code>？</li>
+<li>Header 与 JSON-RPC body 是否一致校验？</li>
+<li>是否处理超时、取消、并发、审计和敏感信息泄露？</li>
+</ul>
+<h2 id="附录q-mcp-client-设计检查清单" class="">附录Q：MCP Client 设计检查清单<a class="anchor" href="#附录q-mcp-client-设计检查清单" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>是否显式选择现代、兼容或旧版模式，而不是依赖 SDK 默认值？</li>
+<li>现代请求是否正确填充 <code>_meta</code>，并把 <code>server/discover</code> 作为可选预检？</li>
+<li>是否隔离不同 Server 的凭证、内容、缓存和权限？</li>
+<li>是否把 MRTR 请求展示为“Server 请求”，并允许用户或策略拒绝？</li>
+<li>回退到 2025-era 握手时，是否隔离旧生命周期代码？</li>
+<li>是否支持缓存失效、超时、取消、幂等重试、恶意 Server 和协议不兼容？</li>
+</ul>
+<h2 id="附录r-mcp-安全检查清单" class="">附录R：MCP 安全检查清单<a class="anchor" href="#附录r-mcp-安全检查清单" aria-label="链接到本节">#</a></h2>
+<ul>
+<li>是否验证授权服务器 issuer，并把凭证绑定到正确 issuer？</li>
+<li>是否规划从 DCR 迁移到 CIMD，并验证 Client metadata 来源？</li>
+<li>是否校验令牌受众、Scope、资源与具体 Tool/参数？</li>
+<li>是否把 <code>input_required</code>、Resource、Prompt 和 Tool 结果视为不可信输入？</li>
+<li>是否校验 <code>Mcp-Method</code> / <code>Mcp-Name</code> 与 body 一致，防止只按 Header 授权？</li>
+<li>是否限制本地 Server 进程、文件、环境变量和网络权限？</li>
+<li>是否防范 Tool Poisoning、Prompt/Resource Injection、重放和跨 Server 数据泄漏？</li>
+</ul>
+<h2 id="附录s-常见-mcp-server-类型与使用场景" class="">附录S：常见 MCP Server 类型与使用场景<a class="anchor" href="#附录s-常见-mcp-server-类型与使用场景" aria-label="链接到本节">#</a></h2>
+<p>文件系统 Server 用于受控读取和编辑工作区；数据库 Server 用于参数化查询与审批写入；代码托管 Server 用于 Issue、仓库和 Pull Request；企业 SaaS Server 用于日历、邮件、工单和知识库；浏览器与搜索 Server 用于公开信息；内部业务 Server 把私有 API 统一提供给多个 Host。</p>
+<p>每个 Server 的登记信息至少应包含：所有者、协议版本、扩展、传输、认证方式、数据范围、工具副作用、缓存策略、维护状态和下线方案。</p>
+<h2 id="附录t-ai-agent-发展时间线" class="">附录T：AI Agent 发展时间线<a class="anchor" href="#附录t-ai-agent-发展时间线" aria-label="链接到本节">#</a></h2>
+<p>时间线用于建立历史锚点，不表示后一个概念完全取代前一个。传统 Agent、基础模型能力、产品浪潮、工程术语和协议版本属于不同类型的历史证据，不能直接排列成技术成熟度等级。</p>
+<h3 id="t-1-传统-agent-概念早于大语言模型" class="">T.1 传统 Agent：概念早于大语言模型<a class="anchor" href="#t-1-传统-agent-概念早于大语言模型" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>时间</th><th>理论、系统或范式</th><th>历史意义</th><th>与 LLM Agent 的关系</th></tr></thead><tbody>
+<tr><td>1950—1980年代</td><td>搜索、规划、专家系统、机器人控制</td><td>形成“状态—目标—行动”“规则—推理”等经典 AI 路径</td><td>提供规划、环境建模和确定性执行基础，但高度依赖人工表示</td></tr>
+<tr><td>1995</td><td><a href="https://people.eecs.berkeley.edu/~russell/aima1e/chapter02.pdf" target="_blank" rel="noopener">AIMA：Intelligent Agents</a></td><td>系统化理性 Agent：通过感知理解环境，并选择行动以提高绩效</td><td>LLM Agent 继承感知—决策—行动框架，只是感知和决策大量转为语言上下文</td></tr>
+<tr><td>1995</td><td>Wooldridge 与 Jennings 的 Agent 研究框架</td><td>强调自治、反应性、主动性与社会能力</td><td>为软件 Agent 和 Multi-Agent 提供概念背景，不等同于今天的 LLM 多 Agent 框架</td></tr>
+<tr><td>1990—2010年代</td><td>BDI、Multi-Agent Systems、强化学习与任务型对话系统</td><td>推进信念—愿望—意图、协作、策略学习和受限领域交互</td><td>今天的 Agent 可以复用这些思想，但通常以 LLM、工具和 Harness 重新组合</td></tr>
+</tbody></table></div>
+<p>传统 Agent 通常依赖显式状态、规则、规划器、效用函数或学习策略。LLM Agent 并没有重新发明 Agent，而是用通用语言模型降低了开放语言理解、临时任务分解和工具选择的建模成本，同时引入概率性、幻觉、上下文污染和权限风险。</p>
+<h3 id="t-2-2017-2022-llm-agent-技术前史" class="">T.2 2017—2022：LLM Agent 技术前史<a class="anchor" href="#t-2-2017-2022-llm-agent-技术前史" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>时间</th><th>关键工作</th><th>解决的问题</th><th>对后来 LLM Agent 的贡献</th></tr></thead><tbody>
+<tr><td>2017</td><td><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a></td><td>提升序列建模的并行性和可扩展性</td><td>Transformer 成为大规模语言模型的核心架构基础</td></tr>
+<tr><td>2018—2019</td><td>GPT、BERT、GPT-2 等预训练语言模型</td><td>减少每个 NLP 任务都单独训练模型的成本</td><td>通用预训练表示和生成模型开始覆盖多种语言任务</td></tr>
+<tr><td>2020</td><td><a href="https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html" target="_blank" rel="noopener">GPT-3：Language Models are Few-Shot Learners</a></td><td>通过文本指令和少量示例临时定义任务</td><td>In-Context Learning 为 Prompt Engineering 和通用任务接口奠定基础</td></tr>
+<tr><td>2020</td><td><a href="https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html" target="_blank" rel="noopener">Retrieval-Augmented Generation</a></td><td>参数知识难更新、难提供来源</td><td>把生成模型与可更新外部检索结合，形成 Agent 外部知识路径</td></tr>
+<tr><td>2021</td><td><a href="https://arxiv.org/abs/2112.09332" target="_blank" rel="noopener">WebGPT</a></td><td>开放问题需要主动搜索、浏览和引用</td><td>展示语言模型使用浏览工具收集证据并生成带引用答案</td></tr>
+<tr><td>2022-01</td><td><a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener">Chain-of-Thought Prompting</a></td><td>复杂任务难以由一次直接回答完成</td><td>推动多步任务分解与中间过程研究；不等于完整 Agent Loop</td></tr>
+<tr><td>2022-10</td><td><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct</a></td><td>纯推理缺少环境反馈，纯行动缺少任务推断</td><td>系统描述 Reasoning 与 Acting 交错，通过 Observation 修正下一步</td></tr>
+<tr><td>2022-11</td><td>ChatGPT</td><td>把指令跟随和多轮对话带给大规模普通用户</td><td>为自然语言任务入口和随后 2023 年的 Agent 产品浪潮提供基础</td></tr>
+</tbody></table></div>
+<p>这一阶段仍主要在解决模型架构、任务适配、外部知识、工具交互和多步推理。直到 2023 年，这些能力才以 Plugins、BabyAGI、AutoGPT 等形式集中进入产品和开源社区视野。</p>
+<h3 id="t-3-2023-2026-llm-agent-产品-工程与协议演进" class="">T.3 2023—2026：LLM Agent 产品、工程与协议演进<a class="anchor" href="#t-3-2023-2026-llm-agent-产品-工程与协议演进" aria-label="链接到本节">#</a></h3>
+<div class="table-wrap"><table><thead><tr><th>时间</th><th>论文、产品或概念</th><th>历史意义</th><th>当前定位</th></tr></thead><tbody>
+<tr><td>2023-03-23</td><td><a href="https://openai.com/blog/chatgpt-plugins" target="_blank" rel="noopener">ChatGPT Plugins</a></td><td>产品化展示模型访问实时信息、计算和第三方服务</td><td>历史产品锚点，不是当前推荐接口</td></tr>
+<tr><td>2023-03 下旬</td><td><a href="https://github.com/yoheinakajima/babyagi_archive" target="_blank" rel="noopener">BabyAGI</a></td><td>极简任务创建、排序、执行循环成为社区实验锚点</td><td>用于理解任务队列范式，不作为默认生产架构</td></tr>
+<tr><td>2023-03</td><td><a href="https://github.com/Significant-Gravitas/AutoGPT" target="_blank" rel="noopener">AutoGPT</a></td><td>通用目标驱动的长循环自治 Agent 进入大众视野</td><td>用于理解开放循环及其风险，不代表生产最佳实践</td></tr>
+<tr><td>2023</td><td><a href="https://microsoft.github.io/autogen/stable/index.html" target="_blank" rel="noopener">AutoGen 研究与框架</a></td><td>多 Agent 会话与协作成为独立框架方向</td><td>适合确有角色协作和消息编排需求的场景</td></tr>
+<tr><td>2024</td><td><a href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph</a></td><td>有状态、持久化、可恢复的图式 Agent 编排走向工程化</td><td>视复杂流程、恢复和人工介入需求采用</td></tr>
+<tr><td>2024-11-25</td><td><a href="https://www.anthropic.com/news/model-context-protocol" target="_blank" rel="noopener">MCP 首次公开发布</a></td><td>Host 与外部能力的开放连接协议开始形成</td><td>Agent 能力连接层，不等于完整 Agent</td></tr>
+<tr><td>2024-12</td><td><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building Effective Agents</a></td><td>区分 Workflow 与 Agent，推广组合式工程模式</td><td>主流工程参考</td></tr>
+<tr><td>2025-03-26</td><td>MCP Streamable HTTP</td><td>单端点统一普通 HTTP 与可选 SSE 流式响应</td><td>取代旧 HTTP+SSE 的远程传输主线</td></tr>
+<tr><td>2025-06-18</td><td>MCP 2025-06-18</td><td>加入 Elicitation、结构化工具输出等能力</td><td>2025-era 会话式协议版本</td></tr>
+<tr><td>2025-07-14</td><td><a href="https://ghuntley.com/ralph/" target="_blank" rel="noopener">Ralph Loop</a></td><td>单进程、重复反馈、每轮一项任务的编码循环</td><td>社区模式，不是通用生产标准</td></tr>
+<tr><td>2025-11-25</td><td>MCP 2025-11-25</td><td>2025-era 后期版本，加入 URL-mode Elicitation 等</td><td>现代 Client 可能需要兼容的旧版</td></tr>
+<tr><td>2026-02-11</td><td><a href="https://openai.com/index/harness-engineering/" target="_blank" rel="noopener">Harness Engineering</a></td><td>将 Agent 外围运行环境与优化方法系统化表达</td><td>新兴但快速工程化的术语</td></tr>
+<tr><td>2026-06-16</td><td><a href="https://www.langchain.com/blog/the-art-of-loop-engineering" target="_blank" rel="noopener">Loop Engineering</a></td><td>把反馈循环设计提升为显式工程主题</td><td>新兴术语，底层 Loop 机制更早存在</td></tr>
+<tr><td>2026-07-22</td><td>Graph Engineering</td><td>对多年显式图编排实践的总结性称谓</td><td>本文归纳／新兴表达</td></tr>
+<tr><td>2026-07-28</td><td><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28/" target="_blank" rel="noopener">MCP 2026-07-28</a></td><td>转向请求自描述、无握手的无状态核心，引入 MRTR 与治理增强</td><td>本材料采用的当前协议主线</td></tr>
+</tbody></table></div>
+<h3 id="t-4-mcp-2025-era-与-2026-07-28-版本对照" class="">T.4 MCP 2025-era 与 2026-07-28 版本对照<a class="anchor" href="#t-4-mcp-2025-era-与-2026-07-28-版本对照" aria-label="链接到本节">#</a></h3>
+<p>“2025版”包含 2025-03-26、06-18、11-25 多次修订，下表用 <strong>2025-era（截至 2025-11-25）</strong> 概括共同的会话式设计，与 2026-07-28 对照。</p>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>2025-era</th><th>2026-07-28</th></tr></thead><tbody>
+<tr><td>生命周期</td><td><code>initialize</code> / <code>initialized</code></td><td>无必需握手</td></tr>
+<tr><td>版本与能力</td><td>连接初始化时协商</td><td>每个请求在 <code>_meta</code> 自描述；可选 <code>server/discover</code></td></tr>
+<tr><td>协议会话</td><td>可使用 <code>Mcp-Session-Id</code></td><td>核心无协议会话</td></tr>
+<tr><td>Server 需要输入</td><td>直接 Sampling / Elicitation / Roots 请求</td><td>MRTR：<code>input_required</code>，Client 补充后重试原请求</td></tr>
+<tr><td>路由与授权</td><td>常依赖 endpoint、会话或解析 body</td><td>增加 <code>Mcp-Method</code> / <code>Mcp-Name</code> 头，仍须校验 body</td></tr>
+<tr><td>列表缓存</td><td>缺少统一缓存提示</td><td><code>ttlMs</code>、<code>cacheScope</code>、确定性排序</td></tr>
+<tr><td>Tasks</td><td>2025-11-25 实验性核心能力</td><td>移至 <code>io.modelcontextprotocol/tasks</code> 扩展</td></tr>
+<tr><td>授权方向</td><td>OAuth 2.1 / DCR 体系</td><td>issuer 验证、凭证绑定；DCR 弃用并转向 CIMD</td></tr>
+<tr><td>弃用项</td><td>仍存在 Roots、Sampling、Logging、legacy HTTP+SSE</td><td>上述能力正式弃用，legacy transport 有迁移窗口</td></tr>
+<tr><td>兼容策略</td><td>握手式 Client/Server</td><td>SDK 需显式启用现代版本，可探测并回退旧版</td></tr>
+</tbody></table></div><footer class="footer">本页面由《AI_Agent学习材料完整版.md》生成 · 单文件离线版本</footer></main></div>
+<button id="backtop" class="backtop" aria-label="返回顶部">↑</button><script>
+const bar=document.getElementById('progress');
+const topBtn=document.getElementById('backtop');
+const menu=document.getElementById('menu');
+const side=document.getElementById('sidebar');
+window.addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;bar.style.width=(h?scrollY/h*100:0)+'%';topBtn.style.display=scrollY>700?'block':'none';});
+topBtn.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+menu.addEventListener('click',()=>side.classList.toggle('open'));
+document.querySelectorAll('.toc a').forEach(a=>a.addEventListener('click',()=>side.classList.remove('open')));
+const search=document.getElementById('search');
+search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();document.querySelectorAll('main h2').forEach(h=>{let nodes=[h],n=h.nextElementSibling;while(n&&!['H1','H2'].includes(n.tagName)){nodes.push(n);n=n.nextElementSibling}const show=!q||nodes.map(x=>x.textContent).join(' ').toLowerCase().includes(q);nodes.forEach(x=>x.classList.toggle('hidden-section',!show));});});
+const links=[...document.querySelectorAll('.toc a')];const targets=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('active'));const a=links.find(x=>x.getAttribute('href')==='#'+e.target.id);if(a)a.classList.add('active')}}),{rootMargin:'-15% 0px -75%'});targets.forEach(t=>obs.observe(t));
+</script></body></html>
